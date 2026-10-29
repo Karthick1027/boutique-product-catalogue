@@ -25,8 +25,8 @@ export type CustomCakeInquiryInput = z.output<typeof customCakeInquiryInputSchem
 export type Fulfilment = z.output<typeof fulfilmentSchema>;
 export type InquiryStatus = z.output<typeof inquiryStatusSchema>;
 
-/** Where the catalogue came from. "demo" = bundled sample data, no backend. */
-export type DataSource = "demo" | "firestore";
+/** "demo" = the catalogue still contains labelled sample products; "static" = the bakery's real menu. */
+export type DataSource = "demo" | "static";
 
 export type Catalog = {
   source: DataSource;

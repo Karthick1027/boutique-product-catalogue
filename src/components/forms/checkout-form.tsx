@@ -2,8 +2,7 @@
 
 import { Bike, MessageCircle, ShoppingBasket, Store } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState, useTransition } from "react";
-import { submitOrderInquiry, type WhatsAppHandoff as Handoff } from "@/app/actions/inquiries";
+import { useMemo, useState } from "react";
 import { useReconciledBasket } from "@/components/cart/basket-view";
 import { Alert } from "@/components/ui/alert";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -13,6 +12,7 @@ import { basketActions } from "@/lib/cart/store";
 import { cn } from "@/lib/cn";
 import { earliestOrderDate, formatDisplayDate, formatLeadTime, latestOrderDate, validateOrderDate, weekdayNames } from "@/lib/dates";
 import { formatPrice } from "@/lib/money";
+import { prepareOrderHandoff, type WhatsAppHandoff as Handoff } from "@/lib/ordering/handoff";
 import { requiredLeadTimeHours } from "@/lib/ordering/prepare";
 import { normalizeCustomerPhone, toWhatsAppDigits } from "@/lib/phone";
 import { computeTotals } from "@/lib/pricing";
@@ -32,7 +32,6 @@ export function CheckoutForm({ products, settings }: CheckoutFormProps) {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [handoff, setHandoff] = useState<Handoff | null>(null);
-  const [pending, startTransition] = useTransition();
 
   const orderingConfigured = Boolean(toWhatsAppDigits(settings.whatsappNumber));
   const totals = computeTotals(priced, settings, fulfilment);
@@ -139,19 +138,17 @@ export function CheckoutForm({ products, settings }: CheckoutFormProps) {
     }
     setFieldErrors({});
 
-    startTransition(async () => {
-      const result = await submitOrderInquiry(payload);
-      if (result.ok) {
-        setHandoff(result.data);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else {
-        setFormError(result.error);
-        if (result.fieldErrors) {
-          setFieldErrors(result.fieldErrors);
-          focusFirstError(result.fieldErrors, ID);
-        }
+    const result = prepareOrderHandoff(payload, products, settings, new Date());
+    if (result.ok) {
+      setHandoff(result.data);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      setFormError(result.error);
+      if (result.fieldErrors) {
+        setFieldErrors(result.fieldErrors);
+        focusFirstError(result.fieldErrors, ID);
       }
-    });
+    }
   }
 
   const err = (key: string) => fieldErrors[key];
@@ -355,12 +352,11 @@ export function CheckoutForm({ products, settings }: CheckoutFormProps) {
             type="submit"
             size="lg"
             className="w-full sm:w-auto"
-            loading={pending}
             disabled={!orderingConfigured || priced.length === 0}
             aria-describedby={!orderingConfigured ? `${ID}-not-configured` : undefined}
             icon={<MessageCircle className="size-5" aria-hidden="true" />}
           >
-            {pending ? "Preparing your message…" : "Continue to WhatsApp"}
+            Continue to WhatsApp
           </Button>
           {!orderingConfigured && <NotConfiguredNote id={`${ID}-not-configured`} />}
           <p className="text-sm text-muted">

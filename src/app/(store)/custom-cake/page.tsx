@@ -5,7 +5,6 @@ import { Container, SectionHeading } from "@/components/layout/section";
 import { BakeryArt } from "@/components/ui/bakery-art";
 import { getSettings } from "@/lib/data/catalog";
 import { formatLeadTime } from "@/lib/dates";
-import { toWhatsAppDigits } from "@/lib/phone";
 
 export const metadata: Metadata = {
   title: "Custom cake inquiry",
@@ -52,12 +51,7 @@ export default async function CustomCakePage() {
             <BakeryArt kind="cake" />
           </div>
         </div>
-        <CustomCakeForm
-          orderingConfigured={Boolean(toWhatsAppDigits(settings.whatsappNumber))}
-          minLeadTimeHours={settings.minLeadTimeHours}
-          orderingDays={settings.orderingDays}
-          maxAdvanceDays={settings.maxAdvanceDays}
-        />
+        <CustomCakeForm settings={settings} />
       </div>
     </Container>
   );

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { contextOptions, TEST_WHATSAPP_NUMBER, viewports } from "../support";
+import { contextOptions, BAKERY_WHATSAPP_NUMBER, viewports } from "../support";
 
 const devices = [viewports[1], viewports[5]]; // 390×844 mobile and 1366×768 laptop
 
@@ -61,7 +61,7 @@ for (const viewport of devices) {
       await expect(page.getByText(/Status: awaiting confirmation/)).toBeVisible();
 
       const href = (await page.getByRole("link", { name: "Open WhatsApp" }).getAttribute("href"))!;
-      const digits = TEST_WHATSAPP_NUMBER.replace(/\D/g, "");
+      const digits = BAKERY_WHATSAPP_NUMBER.replace(/\D/g, "");
       expect(href.startsWith(`https://wa.me/${digits}?text=`)).toBe(true);
       const message = new URL(href).searchParams.get("text")!;
       expect(message).toContain("Chocolate Truffle Cake (1 kg) × 3");

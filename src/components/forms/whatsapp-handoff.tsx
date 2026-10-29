@@ -2,7 +2,7 @@
 
 import { Check, Copy, ExternalLink, Hourglass, MessageCircle, Send } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import type { WhatsAppHandoff as Handoff } from "@/app/actions/inquiries";
+import type { WhatsAppHandoff as Handoff } from "@/lib/ordering/handoff";
 import { buttonClasses } from "@/components/ui/button";
 import { formatPhoneForDisplay } from "@/lib/phone";
 

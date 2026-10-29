@@ -6,8 +6,8 @@ import { CategoryCard } from "@/components/products/category-card";
 import { ProductCard, ProductGrid } from "@/components/products/product-card";
 import { BakeryArt } from "@/components/ui/bakery-art";
 import { ButtonLink, buttonClasses } from "@/components/ui/button";
-import { heroImage, site } from "@/config/site";
-import { customCakeBanner, faqs, hero, orderingSteps } from "@/content/home";
+import { site } from "@/config/site";
+import { activeBakery } from "@/content/bakeries";
 import { getCatalog, getSettings } from "@/lib/data/catalog";
 import { formatLeadTime } from "@/lib/dates";
 import { formatPrice } from "@/lib/money";
@@ -15,6 +15,9 @@ import { formatPhoneForDisplay } from "@/lib/phone";
 import { isOrderable } from "@/lib/pricing";
 import { buildGeneralMessage, buildWhatsAppUrl } from "@/lib/whatsapp/message";
 import type { Catalog, Product } from "@/types";
+
+const { heroImage } = activeBakery;
+const { customCakeBanner, faqs, hero, orderingSteps } = activeBakery.home;
 
 export default async function HomePage() {
   const [catalog, settings] = await Promise.all([getCatalog(), getSettings()]);

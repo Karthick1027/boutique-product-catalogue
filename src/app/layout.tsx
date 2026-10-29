@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Fraunces } from "next/font/google";
-import { brand, site } from "@/config/site";
+import { site } from "@/config/site";
+import { activeBakery, themeCss } from "@/content/bakeries";
 import { getSettings } from "@/lib/data/catalog";
 import "./globals.css";
 
@@ -16,6 +17,9 @@ const dmSans = DM_Sans({
   subsets: ["latin"],
   display: "swap",
 });
+
+const { brand } = activeBakery;
+const bakeryTheme = themeCss(activeBakery.theme);
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings();
@@ -42,7 +46,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#FAF6EF",
+  themeColor: activeBakery.theme?.background ?? "#FAF6EF",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -51,6 +55,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-IN" className={`${fraunces.variable} ${dmSans.variable} h-full`}>
+      <head>
+        {/* The bakery's colours (validated values only), overriding the defaults in globals.css. */}
+        {bakeryTheme ? <style>{bakeryTheme}</style> : null}
+      </head>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

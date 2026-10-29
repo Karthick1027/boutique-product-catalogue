@@ -2,6 +2,8 @@
 
 The current system is deliberately a **catalogue and inquiry** system: no payments, no stock reservation, no automated confirmations. This note outlines what a server-side upgrade would need, so it can be planned and costed before any work starts.
 
+> The site is now a static, frontend-only build (no server or database). Everything below needs a backend again — the earlier Firebase-backed version with the admin dashboard, Firestore inquiries and server actions is in git history at commit `5a1a72b` — and Cloud Functions or a server host, which on Firebase means the paid Blaze plan.
+
 ## What changes
 
 | Today | With online ordering |

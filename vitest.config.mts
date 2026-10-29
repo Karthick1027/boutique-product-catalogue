@@ -7,8 +7,6 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
-      // "server-only" throws outside React Server Components; tests import server modules directly.
-      "server-only": fileURLToPath(new URL("./tests/support/empty.ts", import.meta.url)),
     },
   },
   test: {

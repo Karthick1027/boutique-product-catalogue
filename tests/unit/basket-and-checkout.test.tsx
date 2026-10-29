@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BasketView } from "@/components/cart/basket-view";
@@ -8,9 +8,6 @@ import { basketActions } from "@/lib/cart/store";
 import type { NewBasketLine } from "@/lib/cart/basket";
 import { categorySchema } from "@/lib/validation/schemas";
 import { makeProduct, makeSettings, makeSimpleProduct } from "../support/fixtures";
-
-const submitOrderInquiry = vi.hoisted(() => vi.fn());
-vi.mock("@/app/actions/inquiries", () => ({ submitOrderInquiry, submitCustomCakeInquiry: vi.fn() }));
 
 const products = [makeProduct(), makeSimpleProduct()];
 const categories = [categorySchema.parse({ id: "cakes", name: "Cakes", slug: "cakes" })];
@@ -29,7 +26,6 @@ function line(overrides: Partial<NewBasketLine> = {}): NewBasketLine {
 
 beforeEach(() => {
   basketActions.clear();
-  submitOrderInquiry.mockReset();
 });
 
 describe("BasketView", () => {
@@ -84,7 +80,7 @@ describe("BasketView", () => {
 });
 
 describe("CheckoutForm", () => {
-  it("requires all mandatory fields before contacting the server", async () => {
+  it("requires all mandatory fields before preparing a message", async () => {
     const user = userEvent.setup();
     act(() => void basketActions.add(line()));
     render(<CheckoutForm products={products} settings={makeSettings()} />);
@@ -96,7 +92,7 @@ describe("CheckoutForm", () => {
     expect(screen.getByLabelText(/Preferred date/)).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByLabelText(/Preferred time/)).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByText("Please agree to share your details with the bakery")).toBeInTheDocument();
-    expect(submitOrderInquiry).not.toHaveBeenCalled();
+    expect(screen.queryByRole("heading", { name: "Your WhatsApp message is ready" })).not.toBeInTheDocument();
   });
 
   it("asks for an address only when delivery is chosen", async () => {
@@ -108,15 +104,7 @@ describe("CheckoutForm", () => {
     expect(screen.getByLabelText(/Delivery address/)).toBeInTheDocument();
   });
 
-  it("submits the basket and shows the WhatsApp hand-off without claiming the order is confirmed", async () => {
-    const user = userEvent.setup();
-    submitOrderInquiry.mockResolvedValue({
-      ok: true,
-      data: { reference: "LO-TEST23", message: "Hello", whatsappUrl: "https://wa.me/919000000000?text=Hello", fallbackUrl: "https://api.whatsapp.com/send?phone=919000000000&text=Hello", bakeryNumber: "+919000000000" },
-    });
-    act(() => void basketActions.add(line({ quantity: 2 })));
-    render(<CheckoutForm products={products} settings={makeSettings()} />);
-
+  async function fillAndSubmit(user: ReturnType<typeof userEvent.setup>) {
     const dateInput = screen.getByLabelText(/Preferred date/) as HTMLInputElement;
     await user.type(screen.getByLabelText(/Full name/), "Asha");
     await user.type(screen.getByLabelText(/WhatsApp number/), "98765 43210");
@@ -124,34 +112,44 @@ describe("CheckoutForm", () => {
     await user.selectOptions(screen.getByLabelText(/Preferred time/), "Evening");
     await user.click(screen.getByRole("checkbox", { name: /I agree/ }));
     await user.click(screen.getByRole("button", { name: "Continue to WhatsApp" }));
+  }
 
-    await waitFor(() => expect(submitOrderInquiry).toHaveBeenCalledTimes(1));
-    expect(submitOrderInquiry.mock.calls[0]![0]).toMatchObject({
-      items: [{ productId: "truffle", variantId: "1kg", addOnIds: ["candles"], quantity: 2 }],
-      customerName: "Asha",
-      fulfilment: "pickup",
-      timeSlot: "Evening",
-      consent: true,
-    });
+  it("builds the WhatsApp message in the browser for the bakery's own number, without claiming the order is confirmed", async () => {
+    const user = userEvent.setup();
+    act(() => void basketActions.add(line({ quantity: 2 })));
+    render(<CheckoutForm products={products} settings={makeSettings()} />);
+    await fillAndSubmit(user);
+
     expect(await screen.findByRole("heading", { name: "Your WhatsApp message is ready" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Open WhatsApp/ })).toHaveAttribute("href", "https://wa.me/919000000000?text=Hello");
+    const href = screen.getByRole("link", { name: /Open WhatsApp/ }).getAttribute("href")!;
+    const url = new URL(href);
+    // The destination is the configured bakery number, never the customer's.
+    expect(url.origin + url.pathname).toBe("https://wa.me/919000000000");
+    const message = url.searchParams.get("text")!;
+    expect(message).toContain("Chocolate Truffle Cake (1 kg) × 2");
+    expect(message).toContain("Add-ons: Candles (+₹50)");
+    expect(message).toContain("Name: Asha");
+    expect(message).toContain("WhatsApp: +91 98765 43210");
     expect(screen.getByText(/Status: awaiting confirmation/)).toBeInTheDocument();
-    expect(screen.getByText("LO-TEST23")).toBeInTheDocument();
   });
 
-  it("shows server errors next to the form", async () => {
+  it("prices the order from the catalogue, not from prices saved in the basket", async () => {
     const user = userEvent.setup();
-    submitOrderInquiry.mockResolvedValue({ ok: false, error: "Too many attempts. Please wait a few minutes and try again." });
+    act(() => void basketActions.add(line({ snapshot: { ...line().snapshot, unitPricePaise: 1 } })));
+    render(<CheckoutForm products={products} settings={makeSettings()} />);
+    await fillAndSubmit(user);
+    const href = (await screen.findByRole("link", { name: /Open WhatsApp/ })).getAttribute("href")!;
+    expect(new URL(href).searchParams.get("text")).toContain("Subtotal: ₹1,250");
+  });
+
+  it("never contacts a server: nothing is sent or stored until the customer presses Send in WhatsApp", async () => {
+    const user = userEvent.setup();
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
     act(() => void basketActions.add(line()));
     render(<CheckoutForm products={products} settings={makeSettings()} />);
-    const dateInput = screen.getByLabelText(/Preferred date/) as HTMLInputElement;
-    await user.type(screen.getByLabelText(/Full name/), "Asha");
-    await user.type(screen.getByLabelText(/WhatsApp number/), "9876543210");
-    await user.type(dateInput, dateInput.min);
-    await user.selectOptions(screen.getByLabelText(/Preferred time/), "Morning");
-    await user.click(screen.getByRole("checkbox", { name: /I agree/ }));
-    await user.click(screen.getByRole("button", { name: "Continue to WhatsApp" }));
-    expect(await screen.findByText("Too many attempts. Please wait a few minutes and try again.")).toBeInTheDocument();
+    await fillAndSubmit(user);
+    await screen.findByRole("heading", { name: "Your WhatsApp message is ready" });
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   it("explains when WhatsApp ordering isn't configured", () => {

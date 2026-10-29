@@ -18,6 +18,9 @@ import { buildProductQuestionMessage, buildWhatsAppUrl } from "@/lib/whatsapp/me
 /** Placeholder keeps the build valid when the catalogue is empty; it always 404s. */
 const PLACEHOLDER_SLUG = "__placeholder__";
 
+/** Static export: only the catalogue's products get pages; anything else is the 404 page. */
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   const catalog = await getCatalog();
   return catalog.products.length > 0 ? catalog.products.map((product) => ({ slug: product.slug })) : [{ slug: PLACEHOLDER_SLUG }];
@@ -68,7 +71,7 @@ async function ProductContent({ params }: { params: PageProps<"/products/[slug]"
     .slice(0, 4);
 
   const jsonLd =
-    catalog.source === "firestore" && !product.isDemo
+    !product.isDemo
       ? {
           "@context": "https://schema.org",
           "@type": "Product",

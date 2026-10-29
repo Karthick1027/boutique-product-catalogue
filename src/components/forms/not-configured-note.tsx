@@ -5,9 +5,8 @@ export function NotConfiguredNote({ id }: { id: string }) {
       Unavailable until the bakery adds its WhatsApp number. (Your own number above is only used so the bakery can reply.)
       {process.env.NODE_ENV !== "production" && (
         <span className="mt-1 block font-normal text-muted">
-          Developer note: save the number in Admin → Settings → Contact → “WhatsApp number for orders” (the app must be connected to Firebase
-          or started with <code>npm run dev:emulators</code>), or set <code>NEXT_PUBLIC_BAKERY_WHATSAPP_NUMBER</code> in <code>.env.local</code>{" "}
-          and restart the dev server.
+          Developer note: set <code>settings.whatsappNumber</code> in this bakery&apos;s file under <code>src/content/bakeries/</code> and
+          rebuild.
         </span>
       )}
     </p>

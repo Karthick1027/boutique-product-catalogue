@@ -1,33 +1,30 @@
 "use client";
 
 import { ImageIcon, MessageCircle } from "lucide-react";
-import { useState, useTransition } from "react";
-import { submitCustomCakeInquiry, type WhatsAppHandoff as Handoff } from "@/app/actions/inquiries";
+import { useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox, describedBy, Field, Input, Select, Textarea } from "@/components/ui/field";
 import { earliestOrderDate, formatDisplayDate, latestOrderDate, validateOrderDate } from "@/lib/dates";
-import { normalizeCustomerPhone } from "@/lib/phone";
+import { prepareCustomCakeHandoff, type WhatsAppHandoff as Handoff } from "@/lib/ordering/handoff";
+import { normalizeCustomerPhone, toWhatsAppDigits } from "@/lib/phone";
 import { budgetRanges, customCakeInquiryInputSchema, occasions, toFieldErrors } from "@/lib/validation/schemas";
+import type { BusinessSettings } from "@/types";
 import { focusFirstError, honeypotProps } from "./form-utils";
 import { NotConfiguredNote } from "./not-configured-note";
 import { WhatsAppHandoff } from "./whatsapp-handoff";
 
 const ID = "custom";
 
-type CustomCakeFormProps = {
-  orderingConfigured: boolean;
-  minLeadTimeHours: number;
-  orderingDays: number[];
-  maxAdvanceDays: number;
-};
+type CustomCakeFormProps = { settings: BusinessSettings };
 
-export function CustomCakeForm({ orderingConfigured, minLeadTimeHours, orderingDays, maxAdvanceDays }: CustomCakeFormProps) {
+export function CustomCakeForm({ settings }: CustomCakeFormProps) {
+  const { minLeadTimeHours, orderingDays, maxAdvanceDays } = settings;
+  const orderingConfigured = Boolean(toWhatsAppDigits(settings.whatsappNumber));
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [handoff, setHandoff] = useState<Handoff | null>(null);
   const [dates, setDates] = useState<{ min: string; max: string } | null>(null);
-  const [pending, startTransition] = useTransition();
   const scheduling = { leadTimeHours: minLeadTimeHours, orderingDays, maxAdvanceDays: Math.max(maxAdvanceDays, 180) };
 
   // Date limits depend on "now", so they are computed in the browser only.
@@ -73,19 +70,17 @@ export function CustomCakeForm({ orderingConfigured, minLeadTimeHours, orderingD
       return;
     }
     setFieldErrors({});
-    startTransition(async () => {
-      const result = await submitCustomCakeInquiry(payload);
-      if (result.ok) {
-        setHandoff(result.data);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else {
-        setFormError(result.error);
-        if (result.fieldErrors) {
-          setFieldErrors(result.fieldErrors);
-          focusFirstError(result.fieldErrors, ID);
-        }
+    const result = prepareCustomCakeHandoff(payload, settings, new Date());
+    if (result.ok) {
+      setHandoff(result.data);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      setFormError(result.error);
+      if (result.fieldErrors) {
+        setFieldErrors(result.fieldErrors);
+        focusFirstError(result.fieldErrors, ID);
       }
-    });
+    }
   }
 
   const err = (key: string) => fieldErrors[key];
@@ -235,12 +230,11 @@ export function CustomCakeForm({ orderingConfigured, minLeadTimeHours, orderingD
           type="submit"
           size="lg"
           className="w-full sm:w-auto"
-          loading={pending}
           disabled={!orderingConfigured}
           aria-describedby={!orderingConfigured ? `${ID}-not-configured` : undefined}
           icon={<MessageCircle className="size-5" aria-hidden="true" />}
         >
-          {pending ? "Preparing your message…" : "Continue to WhatsApp"}
+          Continue to WhatsApp
         </Button>
         {!orderingConfigured && <NotConfiguredNote id={`${ID}-not-configured`} />}
         <p className="text-sm text-muted">Custom cakes are confirmed by the bakery after discussing the design and price with you.</p>

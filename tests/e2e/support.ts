@@ -1,7 +1,8 @@
-/** Test fixture only: never shown as real business information. */
-export const TEST_WHATSAPP_NUMBER = "+910000000000";
-
 import { expect, type Page } from "@playwright/test";
+import { activeBakery } from "../../src/content/bakeries";
+
+/** The default bakery's configured WhatsApp number (src/content/bakeries/little-oven). */
+export const BAKERY_WHATSAPP_NUMBER = activeBakery.settings.whatsappNumber;
 
 export const viewports = [
   { name: "small-mobile-360x800", width: 360, height: 800, mobile: true },

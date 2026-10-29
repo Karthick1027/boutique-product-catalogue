@@ -2,6 +2,9 @@ import type { MetadataRoute } from "next";
 import { site } from "@/config/site";
 import { getCatalog } from "@/lib/data/catalog";
 
+/** Generated once at build time for the static export. */
+export const dynamic = "force-static";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const catalog = await getCatalog();
   const staticRoutes = ["", "/menu", "/custom-cake"].map((path) => ({

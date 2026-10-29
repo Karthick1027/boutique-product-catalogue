@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { prepareOrder } from "@/lib/ordering/prepare";
-import { sniffImage } from "@/lib/security/image-upload";
 import {
   businessSettingsSchema,
   customCakeInquiryInputSchema,
@@ -125,24 +124,5 @@ describe("server-side order preparation", () => {
     const result = prepareOrder(input, [slow], makeSettings(), now);
     expect(result).toMatchObject({ ok: false, fieldErrors: { preferredDate: expect.stringMatching(/earliest/) } });
     expect(prepareOrder({ ...input, preferredDate: "2026-11-03" }, [slow], makeSettings(), now).ok).toBe(true);
-  });
-});
-
-describe("image upload sniffing", () => {
-  const bytes = (...values: (number | string)[]) =>
-    new Uint8Array(values.flatMap((value) => (typeof value === "string" ? [...value].map((c) => c.charCodeAt(0)) : [value])).concat(Array(16).fill(0)));
-
-  it("recognises allowed image formats from their signatures", () => {
-    expect(sniffImage(bytes(0xff, 0xd8, 0xff, 0xe0))?.contentType).toBe("image/jpeg");
-    expect(sniffImage(bytes(0x89, "PNG", 0x0d, 0x0a, 0x1a, 0x0a))?.contentType).toBe("image/png");
-    expect(sniffImage(bytes("RIFF", 0, 0, 0, 0, "WEBP"))?.contentType).toBe("image/webp");
-    expect(sniffImage(bytes(0, 0, 0, 0x1c, "ftypavif"))?.contentType).toBe("image/avif");
-  });
-
-  it("rejects SVG, HTML and other files regardless of their name", () => {
-    expect(sniffImage(bytes("<svg xmlns='http://www.w3.org/2000/svg'>"))).toBeNull();
-    expect(sniffImage(bytes("<!doctype html><script>"))).toBeNull();
-    expect(sniffImage(bytes("GIF89a"))).toBeNull();
-    expect(sniffImage(new Uint8Array([0xff, 0xd8]))).toBeNull();
   });
 });

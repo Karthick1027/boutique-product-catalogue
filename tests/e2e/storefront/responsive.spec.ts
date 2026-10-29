@@ -8,7 +8,6 @@ const pages = [
   { name: "basket", path: "/cart", heading: "Your basket", basket: true },
   { name: "checkout", path: "/checkout", heading: "Checkout", basket: true },
   { name: "custom-cake", path: "/custom-cake", heading: "Let's design your cake together" },
-  { name: "admin-login", path: "/admin/login", heading: "Sign in" },
 ];
 
 for (const viewport of viewports) {
@@ -22,7 +21,7 @@ for (const viewport of viewports) {
         await expect(page.getByRole("heading", { level: 1, name: target.heading })).toBeVisible();
         if (target.basket) await expect(page.getByText("Chocolate Truffle Cake").first()).toBeVisible();
         await expectNoHorizontalOverflow(page);
-        await expectTouchFriendlyControls(page, target.path.startsWith("/admin") ? "main" : "#main");
+        await expectTouchFriendlyControls(page, "#main");
         await page.screenshot({ path: `test-results/responsive/${viewport.name}/${target.name}.png`, fullPage: true });
       });
     }

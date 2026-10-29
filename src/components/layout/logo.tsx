@@ -10,10 +10,11 @@ export function Logo({ name, logoUrl, className }: { name: string; logoUrl?: str
         <Image src={logoUrl} alt="" width={40} height={40} className="size-10 rounded-full object-cover" unoptimized={logoUrl.startsWith("http://")} />
       ) : (
         <svg viewBox="0 0 40 40" className="size-8 shrink-0 sm:size-9" aria-hidden="true">
-          <circle cx="20" cy="20" r="19" fill="#354B3A" />
-          <path d="M11 24c0-6 4-10 9-10s9 4 9 10z" fill="#FAF6EF" />
-          <rect x="9" y="24" width="22" height="4" rx="2" fill="#C96D4A" />
-          <path d="M20 8c2 2 2 4 0 5-2-1-2-3 0-5z" fill="#C9D1BF" />
+          {/* Theme colours, so each bakery's badge matches its palette. */}
+          <circle cx="20" cy="20" r="19" style={{ fill: "var(--color-forest)" }} />
+          <path d="M11 24c0-6 4-10 9-10s9 4 9 10z" style={{ fill: "var(--color-ivory)" }} />
+          <rect x="9" y="24" width="22" height="4" rx="2" style={{ fill: "var(--color-terracotta)" }} />
+          <path d="M20 8c2 2 2 4 0 5-2-1-2-3 0-5z" style={{ fill: "var(--color-sage-200)" }} />
         </svg>
       )}
       <span className="truncate font-serif text-[1.2rem] font-semibold leading-none tracking-tight whitespace-nowrap text-forest min-[400px]:text-[1.35rem] sm:text-2xl">
