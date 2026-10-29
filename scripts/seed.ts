@@ -15,10 +15,15 @@ import { demoCategories, demoProducts } from "../src/content/demo-catalog";
 
 const args = new Set(process.argv.slice(2));
 const isEmulator = Boolean(process.env.FIRESTORE_EMULATOR_HOST);
-const projectId = process.env.GCLOUD_PROJECT || process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "demo-little-oven";
+const projectId = process.env.GCLOUD_PROJECT || process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || (isEmulator ? "demo-little-oven" : "");
 
 if (!isEmulator && !args.has("--production")) {
   console.error("Refusing to seed: FIRESTORE_EMULATOR_HOST is not set. Pass --production to seed a real project deliberately.");
+  process.exit(1);
+}
+if (!isEmulator && (!projectId || projectId.startsWith("demo-"))) {
+  // demo-* IDs exist only in the emulators; never fall back to one for a real project.
+  console.error("Refusing to seed: set NEXT_PUBLIC_FIREBASE_PROJECT_ID to the real project (e.g. the-little-oven).");
   process.exit(1);
 }
 

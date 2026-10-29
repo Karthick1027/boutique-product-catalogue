@@ -20,6 +20,14 @@ function getAdminApp(): App {
   const existing = getApps().find((app) => app.name === APP_NAME);
   if (existing) return existing;
 
+  const strayEmulatorHost = ["FIRESTORE_EMULATOR_HOST", "FIREBASE_AUTH_EMULATOR_HOST", "FIREBASE_STORAGE_EMULATOR_HOST"].find(
+    (name) => process.env[name],
+  );
+  if (!useFirebaseEmulators && strayEmulatorHost) {
+    // The Admin SDK would silently use that emulator instead of the real project.
+    throw new Error(`${strayEmulatorHost} is set but NEXT_PUBLIC_FIREBASE_USE_EMULATORS is not "true". Unset one of them.`);
+  }
+
   if (useFirebaseEmulators) {
     // The Admin SDK picks these up automatically.
     process.env.FIRESTORE_EMULATOR_HOST ??= emulatorHosts.firestore;

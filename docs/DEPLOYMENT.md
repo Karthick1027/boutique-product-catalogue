@@ -24,17 +24,19 @@ Keep the code in a **private GitHub repository**; App Hosting deploys from it.
 ## Firebase App Hosting
 
 1. Complete [FIREBASE_SETUP.md](FIREBASE_SETUP.md) for the production project and upgrade it to Blaze (owner approval).
-2. Fill in the placeholders in [`apphosting.yaml`](../apphosting.yaml).
-3. Create the rate-limit salt secret:
+The production project is `the-little-oven`: it is the `default` project in [`.firebaserc`](../.firebaserc), also aliased as `prod` (the commands below pass `--project prod` to be explicit). Local emulator scripts always pass `--project demo-little-oven` themselves, so they never touch it. This app deploys with **Firebase App Hosting**, not classic Firebase Hosting: `firebase.json` has no `hosting` section, and `firebase deploy` only publishes Firestore and Storage rules and indexes. Its web config is already filled in [`apphosting.yaml`](../apphosting.yaml); only `NEXT_PUBLIC_SITE_URL` remains (step 4).
+
+2. Create the rate-limit salt secret:
    ```bash
-   firebase apphosting:secrets:set RATE_LIMIT_SALT   # paste a long random value
+   firebase apphosting:secrets:set RATE_LIMIT_SALT --project prod   # paste a long random value
    ```
-4. Create the backend and connect the GitHub repository (live branch `main`, root directory `/`):
+3. Create the backend and connect the GitHub repository (live branch `main`, root directory `/`):
    ```bash
-   firebase apphosting:backends:create --project <project-id>
+   firebase apphosting:backends:create --project prod
    ```
+4. Put the backend URL it prints into `NEXT_PUBLIC_SITE_URL` in [`apphosting.yaml`](../apphosting.yaml), and add that hostname to **Firebase Auth → Settings → Authorized domains**.
 5. Push to `main` to trigger a rollout. The build prerenders catalogue pages, so the build service account needs Firestore read access (see FIREBASE_SETUP §3).
-6. Deploy rules and indexes: `firebase deploy --only firestore:rules,firestore:indexes,storage`.
+6. Deploy rules and indexes: `firebase deploy --only firestore:rules,firestore:indexes,storage --project prod`.
 7. Sign in at `https://<backend-url>/admin`, enter the real business details in **Settings**, add products, then **Remove sample content**.
 
 ## Vercel (alternative)

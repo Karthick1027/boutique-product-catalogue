@@ -1,5 +1,5 @@
 # Firebase App Hosting configuration (requires the Blaze pay-as-you-go plan).
-# See docs/DEPLOYMENT.md. Replace every <placeholder> before the first rollout.
+# Firebase project: the-little-oven (alias "prod" in .firebaserc). See docs/DEPLOYMENT.md.
 # Values here are public; secrets are referenced from Cloud Secret Manager.
 
 runConfig:
@@ -10,31 +10,38 @@ runConfig:
   memoryMiB: 1024
 
 env:
+  # TODO before the first rollout: the backend URL shown by
+  # `firebase apphosting:backends:create` (later, the custom domain).
+  # The build fails while this is still a placeholder.
   - variable: NEXT_PUBLIC_SITE_URL
-    value: https://<your-domain>
+    value: https://<backend-url>
     availability: [BUILD, RUNTIME]
+  # "staging" = noindex while the site shows sample content.
+  # Switch to "production" at launch so search engines may index it.
   - variable: NEXT_PUBLIC_SITE_ENV
-    value: production # use "staging" on a staging backend so it is never indexed
+    value: staging
     availability: [BUILD, RUNTIME]
 
-  # Firebase web config (public identifiers from Project settings → Your apps).
+  # Firebase web config for the-little-oven (web app "little-oven-catalogue").
+  # Public identifiers, not secrets. Analytics (measurementId) is not used.
   - variable: NEXT_PUBLIC_FIREBASE_API_KEY
-    value: <web-api-key>
+    value: AIzaSyBUHSQ8s75xdJ7Ixiat_3i8eVdpLeXQ9O8
     availability: [BUILD, RUNTIME]
   - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
-    value: <project-id>.firebaseapp.com
+    value: the-little-oven.firebaseapp.com
     availability: [BUILD, RUNTIME]
   - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
-    value: <project-id>
+    value: the-little-oven
     availability: [BUILD, RUNTIME]
   - variable: NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
-    value: <project-id>.firebasestorage.app
+    value: the-little-oven.firebasestorage.app
     availability: [BUILD, RUNTIME]
   - variable: NEXT_PUBLIC_FIREBASE_APP_ID
-    value: <web-app-id>
+    value: 1:918548378004:web:1cb2acdfb498ae00295f81
     availability: [BUILD, RUNTIME]
 
-  # Optional default; the number saved in Admin → Settings takes priority.
+  # Intentionally empty in production: each bakery's WhatsApp number is saved
+  # in its own settings in Firestore, never in a shared environment variable.
   - variable: NEXT_PUBLIC_BAKERY_WHATSAPP_NUMBER
     value: ""
     availability: [BUILD, RUNTIME]
@@ -44,6 +51,6 @@ env:
   - variable: INQUIRY_RETENTION_DAYS
     value: "180"
 
-  # Secret: create with `firebase apphosting:secrets:set RATE_LIMIT_SALT`
+  # Secret: create with `firebase apphosting:secrets:set RATE_LIMIT_SALT --project prod`
   - variable: RATE_LIMIT_SALT
     secret: RATE_LIMIT_SALT

@@ -17,7 +17,9 @@
     "emulators": "firebase emulators:start --project demo-little-oven --only auth,firestore,storage --import=./emulator-data --export-on-exit",
     "seed:emulator": "node scripts/with-emulator-env.mjs tsx scripts/seed.ts",
     "dev:emulators": "node scripts/with-emulator-env.mjs next dev",
-    "admin:grant": "tsx scripts/grant-admin.ts"
+    "admin:grant": "tsx scripts/grant-admin.ts",
+    "firebase:check": "tsx scripts/check-firebase.ts",
+    "firebase:check:emulator": "node scripts/with-emulator-env.mjs tsx scripts/check-firebase.ts"
   },
   "dependencies": {
     "firebase": "^13.1.0",
