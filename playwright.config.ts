@@ -78,7 +78,7 @@ export default defineConfig({
               NEXT_PUBLIC_SITE_URL: `http://localhost:${EMULATOR_PORT}`,
               NEXT_PUBLIC_FIREBASE_PROJECT_ID: "demo-little-oven",
               NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: "demo-little-oven.appspot.com",
-              NEXT_PUBLIC_FIREBASE_USE_EMULATORS: "true",
+              NEXT_PUBLIC_FIREBASE_USE_EMULATORS: "false",
               // Follow whatever ports the running emulators use (set by firebase emulators:exec).
               NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST: process.env.FIREBASE_AUTH_EMULATOR_HOST ?? "127.0.0.1:9099",
               NEXT_PUBLIC_FIREBASE_STORAGE_EMULATOR_HOST: process.env.FIREBASE_STORAGE_EMULATOR_HOST ?? "127.0.0.1:9199",

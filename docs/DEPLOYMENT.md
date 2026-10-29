@@ -81,6 +81,23 @@ npm run firebase:check   # read-only connection check, see "Verify" below
 
 Preview deployments share the production Firebase project unless you give Preview its own project; they're `noindex` but can write real inquiries.
 
+## Optional: forward `the-little-oven.web.app` to the Vercel site
+
+Classic Firebase Hosting (free on Spark) only serves static files, so it **cannot run this app**: checkout, the custom-cake form and every admin action are Server Actions, admin sign-in uses route handlers and an httpOnly cookie, and `src/proxy.ts` guards `/admin`. None of these work in a static export (`output: "export"`), and a catch-all rewrite to `index.html` doesn't make them work either. Serving the app *under* the `web.app` address would need Cloud Functions or Cloud Run, which require Blaze.
+
+What Hosting can do for free is **redirect** every request to the Vercel site (the browser then shows the Vercel address). After the first Vercel deploy, replace the `hosting` section of `firebase.json` with the following, using your real production URL:
+
+```json
+"hosting": {
+  "public": "n",
+  "redirects": [
+    { "source": "/:path*", "destination": "https://<your-project>.vercel.app/:path", "type": 301 }
+  ]
+}
+```
+
+and deploy **only Hosting**: `firebase deploy --only hosting --project prod`. Redirects run before static files, so the placeholder page in `n/` is never shown. To stop using Hosting entirely instead: `firebase hosting:disable --project prod`.
+
 ## 3. Verify the production URL
 
 1. `https://<your-project>.vercel.app/` — home page loads; no "Preview mode" banner (it only shows the bundled demo catalogue when Firebase isn't connected).
