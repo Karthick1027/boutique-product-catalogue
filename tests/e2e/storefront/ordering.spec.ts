@@ -55,7 +55,8 @@ for (const viewport of devices) {
       await page.getByLabel("Delivery address").fill("12 Rose Street, Indiranagar, Bengaluru");
       await page.getByRole("button", { name: "Continue to WhatsApp" }).click();
 
-      await expect(page.getByRole("heading", { name: "Your WhatsApp message is ready" })).toBeVisible();
+      // The server action can be slow while many browsers run in parallel.
+      await expect(page.getByRole("heading", { name: "Your WhatsApp message is ready" })).toBeVisible({ timeout: 30_000 });
       await expect(page.getByText(/Your order has not been sent yet/)).toBeVisible();
       await expect(page.getByText(/Status: awaiting confirmation/)).toBeVisible();
 
@@ -124,7 +125,8 @@ test("custom cake inquiry hands off to WhatsApp and explains confirmation", asyn
   await page.getByRole("checkbox", { name: /I agree/ }).check();
   await page.getByRole("button", { name: "Continue to WhatsApp" }).click();
 
-  await expect(page.getByRole("heading", { name: "Your WhatsApp message is ready" })).toBeVisible();
+  // The server action can be slow while many browsers run in parallel.
+      await expect(page.getByRole("heading", { name: "Your WhatsApp message is ready" })).toBeVisible({ timeout: 30_000 });
   const href = (await page.getByRole("link", { name: "Open WhatsApp" }).getAttribute("href"))!;
   const message = new URL(href).searchParams.get("text")!;
   expect(message).toContain("Occasion: Birthday");

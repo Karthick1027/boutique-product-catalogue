@@ -88,7 +88,16 @@ export default async function HomePage() {
           <div className="relative mx-auto w-full max-w-md md:max-w-none">
             <div className="relative aspect-[4/5] overflow-hidden rounded-t-[12rem] rounded-b-3xl bg-gradient-to-b from-sage-100 to-cream shadow-lift sm:aspect-[5/6]">
               {heroImage.src ? (
-                <Image src={heroImage.src} alt={heroImage.alt} fill preload sizes="(min-width: 768px) 45vw, 90vw" className="object-cover" />
+                <Image
+                  src={heroImage.src}
+                  alt={heroImage.alt}
+                  fill
+                  preload
+                  quality={85}
+                  sizes="(min-width: 768px) 45vw, 90vw"
+                  className="object-cover"
+                  style={{ objectPosition: heroImage.position }}
+                />
               ) : (
                 <div className="absolute inset-0 flex items-end justify-center px-[10%] pb-[12%]">
                   <BakeryArt kind="cake" className="w-full" />

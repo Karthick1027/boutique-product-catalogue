@@ -21,7 +21,8 @@ export type WhatsAppHandoff = {
   bakeryNumber: string;
 };
 
-const RATE_LIMIT = { limit: 6, windowMs: 10 * 60 * 1000 };
+/** Inquiries allowed per visitor (hashed IP) per 10 minutes. */
+const RATE_LIMIT = { limit: Number(process.env.INQUIRY_RATE_LIMIT) || 6, windowMs: 10 * 60 * 1000 };
 const GENERIC_ERROR = "Something went wrong while preparing your message. Please try again in a moment.";
 
 async function allowRequest(scope: string): Promise<boolean> {

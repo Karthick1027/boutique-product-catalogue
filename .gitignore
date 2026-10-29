@@ -61,4 +61,4 @@ service-account*.json
 /playwright/.cache/
 
 # e2e builds
-/.next-e2e-*/
+/.next-*/

@@ -18,6 +18,8 @@ const sharedEnv = {
   NEXT_PUBLIC_BAKERY_WHATSAPP_NUMBER: TEST_WHATSAPP_NUMBER,
   NEXT_PUBLIC_SITE_ENV: "test",
   NEXT_TELEMETRY_DISABLED: "1",
+  // Tests submit many inquiries from one IP; production keeps the default limit.
+  INQUIRY_RATE_LIMIT: "1000",
 };
 
 export default defineConfig({

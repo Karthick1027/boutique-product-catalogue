@@ -99,8 +99,12 @@ export const defaultBusinessSettings = {
 
 export type DefaultBusinessSettings = typeof defaultBusinessSettings;
 
-/** Hero artwork. Replace `src` with a real photo in /public (e.g. "/images/hero.jpg"). */
+/**
+ * Hero photo in /public. Leave `src` empty to show the illustrated cake instead.
+ * `position` keeps the subject in view when the arch frame crops the photo.
+ */
 export const heroImage = {
-  src: "" as string,
-  alt: "A celebration cake from the bakery",
+  src: "/images/hero-cake.png" as string,
+  alt: "A two-tier vanilla celebration cake decorated with piped cream, fresh strawberries and raspberries",
+  position: "64% center",
 };
