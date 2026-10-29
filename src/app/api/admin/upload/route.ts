@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { adminBucket, storageDownloadUrl } from "@/lib/firebase/admin";
-import { isFirebaseConfigured } from "@/lib/firebase/env";
+import { isFirebaseConfigured, isStorageEnabled } from "@/lib/firebase/env";
 import { MAX_UPLOAD_BYTES, sniffImage, uploadFolders, type UploadFolder } from "@/lib/security/image-upload";
 import { isSameOrigin } from "@/lib/security/request";
 import { getAdminUser } from "@/lib/security/session";
@@ -14,6 +14,9 @@ function json(status: number, body: Record<string, unknown>) {
 /** Admin-only image upload: verified session, same origin, sniffed type, size limit. */
 export async function POST(request: Request) {
   if (!isFirebaseConfigured) return json(503, { error: "Firebase is not configured." });
+  if (!isStorageEnabled) {
+    return json(503, { error: "Photo uploads are turned off because Firebase Storage isn't set up. Choose one of the site images instead." });
+  }
   if (!isSameOrigin(request)) return json(403, { error: "Invalid request origin." });
   if (!(await getAdminUser())) return json(401, { error: "Your admin session has expired. Please sign in again." });
 

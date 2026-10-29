@@ -2,8 +2,10 @@
 
 import { FieldValue } from "firebase-admin/firestore";
 import { refresh, revalidatePath, updateTag } from "next/cache";
+import { isLibraryImage } from "@/content/image-library";
 import { CATALOG_TAG, SETTINGS_TAG } from "@/lib/data/catalog";
 import { adminBucket, adminDb, storagePathFromUrl } from "@/lib/firebase/admin";
+import { isStorageEnabled } from "@/lib/firebase/env";
 import { assertAdmin, NotAuthorizedError } from "@/lib/security/session";
 import {
   businessSettingsSchema,
@@ -44,7 +46,12 @@ function refreshProductPages(...slugs: (string | undefined)[]) {
   }
 }
 
+/** Only this project's uploads or the images bundled with the site; never arbitrary URLs. */
+const isAllowedImage = (url: string) => isLibraryImage(url) || storagePathFromUrl(url) !== null;
+const IMAGE_SOURCE_ERROR = "Images must be uploaded through the dashboard or chosen from the site images.";
+
 async function deleteUnreferencedImages(prefix: string, keep: string[]) {
+  if (!isStorageEnabled) return;
   const keepPaths = new Set(keep.map(storagePathFromUrl).filter(Boolean));
   try {
     const [files] = await adminBucket().getFiles({ prefix });
@@ -68,8 +75,8 @@ export async function saveProduct(input: unknown, productId: string, isNew: bool
       return { ok: false, error: "Please fix the highlighted fields.", fieldErrors: toFieldErrors(parsed.error) };
     }
     const product = parsed.data;
-    if (product.imageUrls.some((url) => !storagePathFromUrl(url))) {
-      return { ok: false, error: "Images must be uploaded through the dashboard." };
+    if (!product.imageUrls.every(isAllowedImage)) {
+      return { ok: false, error: IMAGE_SOURCE_ERROR };
     }
 
     const db = adminDb();
@@ -154,8 +161,8 @@ export async function saveCategory(input: unknown, categoryId: string, isNew: bo
     const parsed = categorySchema.safeParse({ ...(input as object), id: ref.id });
     if (!parsed.success) return { ok: false, error: "Please fix the highlighted fields.", fieldErrors: toFieldErrors(parsed.error) };
     const category = parsed.data;
-    if (category.imageUrl && !storagePathFromUrl(category.imageUrl)) {
-      return { ok: false, error: "Images must be uploaded through the dashboard." };
+    if (category.imageUrl && !isAllowedImage(category.imageUrl)) {
+      return { ok: false, error: IMAGE_SOURCE_ERROR };
     }
     const clash = await db.collection("categories").where("slug", "==", category.slug).limit(2).get();
     if (clash.docs.some((doc) => doc.id !== ref.id)) {
@@ -237,8 +244,8 @@ export async function saveSettings(input: unknown): Promise<ActionResult> {
   return run(async () => {
     const parsed = businessSettingsSchema.safeParse(input);
     if (!parsed.success) return { ok: false, error: "Please fix the highlighted fields.", fieldErrors: toFieldErrors(parsed.error) };
-    if (parsed.data.logoUrl && !storagePathFromUrl(parsed.data.logoUrl)) {
-      return { ok: false, error: "The logo must be uploaded through the dashboard." };
+    if (parsed.data.logoUrl && !isAllowedImage(parsed.data.logoUrl)) {
+      return { ok: false, error: "The logo must be uploaded through the dashboard or chosen from the site images." };
     }
     await adminDb().collection("settings").doc("public").set({ ...parsed.data, updatedAt: FieldValue.serverTimestamp() });
     updateTag(SETTINGS_TAG);

@@ -25,9 +25,19 @@ function readEnv(value: string | undefined): string {
   return value?.trim() ?? "";
 }
 
+/** Vercel sets this automatically for Next.js projects, e.g. "my-bakery.vercel.app". */
+const vercelProductionHost = readEnv(process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL);
+
 export const site = {
-  /** Production domain used for canonical URLs. Set NEXT_PUBLIC_SITE_URL. */
-  url: (readEnv(process.env.NEXT_PUBLIC_SITE_URL) || "http://localhost:3000").replace(/\/$/, ""),
+  /**
+   * Domain used for canonical URLs and the sitemap. NEXT_PUBLIC_SITE_URL wins
+   * (set it once a custom domain is connected); on Vercel it otherwise falls
+   * back to the project's production URL.
+   */
+  url: (
+    readEnv(process.env.NEXT_PUBLIC_SITE_URL) ||
+    (vercelProductionHost ? `https://${vercelProductionHost}` : "http://localhost:3000")
+  ).replace(/\/$/, ""),
   /** Only "production" may be indexed by search engines. */
   isProduction: readEnv(process.env.NEXT_PUBLIC_SITE_ENV) === "production",
   locale: "en-IN",

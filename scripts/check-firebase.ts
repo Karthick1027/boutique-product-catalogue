@@ -132,6 +132,11 @@ async function main() {
     record("Authentication (Admin)", false, describe(error));
   }
 
+  const storageFlag = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_ENABLED;
+  if (useEmulators ? storageFlag === "false" : storageFlag !== "true") {
+    console.log("SKIP  Storage bucket — photo uploads are off (NEXT_PUBLIC_FIREBASE_STORAGE_ENABLED is not \"true\")");
+    return;
+  }
   try {
     // Listing works on both real buckets and the emulator (which lacks bucket metadata).
     const [files] = await getStorage(app).bucket().getFiles({ maxResults: 1 });

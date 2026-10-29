@@ -7,7 +7,7 @@ Use **two Firebase projects** so test data never mixes with real customer data, 
 1. In the [Firebase console](https://console.firebase.google.com/), create a project (Google Analytics is not needed).
 2. **Build → Authentication → Get started →** enable **Email/Password**. Do not enable public sign-up flows elsewhere; admin accounts are created manually.
 3. **Build → Firestore Database → Create database** in production mode. Choose a region close to your customers (e.g. `asia-south1` Mumbai). The region can't be changed later.
-4. **Build → Storage → Get started.** New buckets require the Blaze plan in most regions — see the billing notes in [DEPLOYMENT.md](DEPLOYMENT.md).
+4. **Optional — Build → Storage → Get started.** New buckets require the paid Blaze plan. Skip this on the free Spark plan: photo uploads stay off and admins choose images bundled with the site (see [DEPLOYMENT.md](DEPLOYMENT.md#images-without-firebase-storage)). Set `NEXT_PUBLIC_FIREBASE_STORAGE_ENABLED=true` only after Storage exists.
 5. **Project settings → Your apps → Web app (</>)**. Copy the config values into `.env.local` (or `apphosting.yaml`):
 
 ```
@@ -25,7 +25,7 @@ These identify the project; they are not secrets. Security comes from the rules 
 ```bash
 firebase login
 firebase use --add            # pick the project, give it an alias such as "prod"
-firebase deploy --only firestore:rules,firestore:indexes,storage
+firebase deploy --only firestore --project prod     # add ,storage only once Storage is set up (Blaze)
 ```
 
 Run `npm run test:rules` before deploying rule changes.

@@ -27,6 +27,18 @@ export const firebasePublicConfig = {
  */
 export const isFirebaseConfigured = Boolean(projectId) && (useFirebaseEmulators || Boolean(firebasePublicConfig.apiKey));
 
+/**
+ * Cloud Storage for Firebase is optional: new buckets need the paid Blaze plan.
+ * Without it, photo uploads are turned off and admins choose from the images
+ * bundled in public/images (src/content/image-library.ts). The emulators provide
+ * Storage unless NEXT_PUBLIC_FIREBASE_STORAGE_ENABLED is "false".
+ */
+export const isStorageEnabled =
+  isFirebaseConfigured &&
+  (useFirebaseEmulators
+    ? process.env.NEXT_PUBLIC_FIREBASE_STORAGE_ENABLED !== "false"
+    : process.env.NEXT_PUBLIC_FIREBASE_STORAGE_ENABLED === "true");
+
 /** Defaults match firebase.json; overridable when emulators run on other ports. */
 export const emulatorHosts = {
   auth: process.env.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST?.trim() || "127.0.0.1:9099",

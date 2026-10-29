@@ -62,7 +62,7 @@ Install the Playwright browser once with `npx playwright install chromium`.
 
 ### Changing the WhatsApp number
 
-Once Firebase is connected, the owner sets it in **Admin → Settings → Contact** (international format, e.g. `+91 98765 43210`). Before that — or as a fallback — set `NEXT_PUBLIC_BAKERY_WHATSAPP_NUMBER` and rebuild. Numbers without a country code are rejected rather than guessed; until a valid number exists, checkout shows "Ordering isn't set up yet".
+Once Firebase is connected, the owner sets it in **Admin → Settings → Contact** (international format, e.g. `+91 98765 43210`). For a local preview without Firebase only, set `NEXT_PUBLIC_BAKERY_WHATSAPP_NUMBER` in `.env.local` (never on the live site). Numbers without a country code are rejected rather than guessed; until a valid number exists, checkout shows "Ordering isn't set up yet".
 
 ## Project structure
 
@@ -102,7 +102,7 @@ docs/     FIREBASE_SETUP.md  DEPLOYMENT.md  DATA_MODEL.md  FUTURE_PAYMENTS.md  Q
 ## Documentation
 
 - [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md) — creating the Firebase projects, rules, admin account, TTL
-- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — App Hosting or Vercel, billing, domains, monitoring, recovery, checklist
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — Vercel hosting + free Firebase Spark database, environment variables, costs, domains, recovery, checklist
 - [docs/DATA_MODEL.md](docs/DATA_MODEL.md) — collections and fields
 - [docs/FUTURE_PAYMENTS.md](docs/FUTURE_PAYMENTS.md) — confirmed orders, payments and notifications later
 - [docs/QA_REPORT.md](docs/QA_REPORT.md) — test results and responsive QA report

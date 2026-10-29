@@ -1,5 +1,8 @@
-# Firebase App Hosting configuration (requires the Blaze pay-as-you-go plan).
-# Firebase project: the-little-oven (alias "prod" in .firebaserc). See docs/DEPLOYMENT.md.
+# NOT USED for the current deployment: the site is hosted on Vercel (see
+# docs/DEPLOYMENT.md), and Vercel ignores this file.
+# Kept only for an optional later move to Firebase App Hosting, which requires
+# the Blaze pay-as-you-go plan.
+# Firebase project: the-little-oven (alias "prod" in .firebaserc).
 # Values here are public; secrets are referenced from Cloud Secret Manager.
 
 runConfig:
@@ -10,12 +13,8 @@ runConfig:
   memoryMiB: 1024
 
 env:
-  # TODO before the first rollout: the backend URL shown by
-  # `firebase apphosting:backends:create` (later, the custom domain).
-  # The build fails while this is still a placeholder.
-  - variable: NEXT_PUBLIC_SITE_URL
-    value: https://<backend-url>
-    availability: [BUILD, RUNTIME]
+  # If App Hosting is ever used, add NEXT_PUBLIC_SITE_URL here with the
+  # backend URL or custom domain (canonical URLs fall back to localhost otherwise).
   # "staging" = noindex while the site shows sample content.
   # Switch to "production" at launch so search engines may index it.
   - variable: NEXT_PUBLIC_SITE_ENV

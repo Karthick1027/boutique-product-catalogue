@@ -5,7 +5,9 @@ import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 import { isLocalImage } from "@/components/products/product-image";
 import { Spinner } from "@/components/ui/button";
+import { imageLibrary } from "@/content/image-library";
 import { cn } from "@/lib/cn";
+import { isStorageEnabled } from "@/lib/firebase/env";
 import { MAX_UPLOAD_BYTES, type UploadFolder } from "@/lib/security/image-upload";
 
 const ACCEPT = "image/jpeg,image/png,image/webp,image/avif";
@@ -33,12 +35,18 @@ type ImageUploaderProps = {
   hint?: string;
 };
 
-/** Uploads, reorders and removes images. The first image is the cover photo. */
+/**
+ * Uploads, picks, reorders and removes images. The first image is the cover photo.
+ * Without Firebase Storage, only the images bundled with the site can be chosen.
+ */
 export function ImageUploader({ folder, entityId, value, onChange, max = 8, label, hint }: ImageUploaderProps) {
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const libraryChoices = imageLibrary.filter((image) => !value.includes(image.src));
+  const hasRoom = value.length < max;
   // Tracks the newest list while several uploads finish one after another.
   const latest = useRef(value);
   useEffect(() => {
@@ -120,7 +128,7 @@ export function ImageUploader({ folder, entityId, value, onChange, max = 8, labe
             </div>
           </li>
         ))}
-        {value.length < max && (
+        {isStorageEnabled && hasRoom && (
           <li>
             <label
               htmlFor={inputId}
@@ -146,6 +154,40 @@ export function ImageUploader({ folder, entityId, value, onChange, max = 8, labe
           </li>
         )}
       </ul>
+      {!isStorageEnabled && (
+        <p className="mt-3 rounded-xl bg-warning-50 px-3 py-2 text-sm text-warning">
+          Photo uploads are turned off because Firebase Storage isn&apos;t set up for this site. Choose from the site images;
+          new photos are added to the website&apos;s <code>public/images</code> folder by your developer.
+        </p>
+      )}
+      {hasRoom && libraryChoices.length > 0 && (
+        <div className="mt-3">
+          <button
+            type="button"
+            aria-expanded={libraryOpen}
+            onClick={() => setLibraryOpen((open) => !open)}
+            className="inline-flex min-h-10 items-center text-sm font-medium text-forest underline-offset-4 hover:underline"
+          >
+            {libraryOpen ? "Hide site images" : "Choose from site images"}
+          </button>
+          {libraryOpen && (
+            <ul role="list" className="mt-2 grid grid-cols-3 gap-2 min-[480px]:grid-cols-4 md:grid-cols-6">
+              {libraryChoices.map((image) => (
+                <li key={image.src}>
+                  <button
+                    type="button"
+                    onClick={() => onChange([...value, image.src].slice(0, max))}
+                    className="relative block aspect-square w-full overflow-hidden rounded-lg border border-line hover:border-forest"
+                    aria-label={`Use site image: ${image.label}`}
+                  >
+                    <Image src={image.src} alt="" fill sizes="120px" className="object-cover" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
       {error && (
         <p className="mt-2 text-sm font-medium text-danger" role="alert">
           {error}

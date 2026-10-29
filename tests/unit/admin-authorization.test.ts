@@ -20,7 +20,7 @@ const firestore = vi.hoisted(() => {
   return { collection, doc };
 });
 
-const storage = vi.hoisted(() => ({ save: vi.fn(async () => undefined), getFiles: vi.fn(async () => [[]]) }));
+const storage = vi.hoisted(() => ({ save: vi.fn(async () => undefined), getFiles: vi.fn(async () => [[]]), enabled: true }));
 
 vi.mock("next/headers", () => ({
   cookies: async () => ({
@@ -43,6 +43,9 @@ vi.mock("@/lib/firebase/env", () => ({
   useFirebaseEmulators: false,
   firebasePublicConfig: { projectId: "test-project", storageBucket: "test-bucket" },
   emulatorHosts: {},
+  get isStorageEnabled() {
+    return storage.enabled;
+  },
 }));
 
 vi.mock("@/lib/firebase/admin", () => ({
@@ -60,7 +63,7 @@ vi.mock("@/lib/firebase/admin", () => ({
   adminDb: () => ({ collection: firestore.collection }),
   adminBucket: () => ({ file: () => ({ save: storage.save }), getFiles: storage.getFiles }),
   storageDownloadUrl: (path: string, token: string) => `https://firebasestorage.googleapis.com/v0/b/test-bucket/o/${encodeURIComponent(path)}?alt=media&token=${token}`,
-  storagePathFromUrl: () => null,
+  storagePathFromUrl: (url: string) => (url.startsWith("https://firebasestorage.googleapis.com/v0/b/test-bucket/o/") ? "catalog/x" : null),
 }));
 
 const actions = await import("@/app/admin/actions");
@@ -70,6 +73,7 @@ const uploadRoute = await import("@/app/api/admin/upload/route");
 beforeEach(() => {
   state.cookie = undefined;
   state.decoded = null;
+  storage.enabled = true;
   vi.clearAllMocks();
 });
 
@@ -216,5 +220,36 @@ describe("image upload endpoint", () => {
     const { url } = (await response.json()) as { url: string };
     expect(url).toMatch(/^https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/test-bucket\/o\/catalog%2Fproducts%2Fproduct123%2F.+\.png\?alt=media&token=/);
     expect(storage.save).toHaveBeenCalledWith(expect.any(Buffer), expect.objectContaining({ contentType: "image/png" }));
+  });
+
+  it("is turned off with a clear message when Firebase Storage isn't set up", async () => {
+    storage.enabled = false;
+    state.cookie = "cookie";
+    state.decoded = { uid: "u1", admin: true };
+    const response = await uploadRoute.POST(uploadRequest(png()));
+    expect(response.status).toBe(503);
+    expect(((await response.json()) as { error: string }).error).toMatch(/Photo uploads are turned off/);
+    expect(storage.save).not.toHaveBeenCalled();
+  });
+});
+
+describe("image sources", () => {
+  const saveLogo = (logoUrl: string) => actions.saveSettings({ bakeryName: "Bakery", logoUrl });
+
+  it("accepts images bundled with the site, even without Firebase Storage", async () => {
+    storage.enabled = false;
+    state.cookie = "cookie";
+    state.decoded = { uid: "u1", admin: true };
+    expect(await saveLogo("/images/hero-cake.png")).toMatchObject({ ok: true });
+    expect(storage.getFiles).not.toHaveBeenCalled();
+  });
+
+  it("accepts this project's uploads and rejects any other URL or path", async () => {
+    state.cookie = "cookie";
+    state.decoded = { uid: "u1", admin: true };
+    expect(await saveLogo("https://firebasestorage.googleapis.com/v0/b/test-bucket/o/catalog%2Fbranding%2Flogo%2Fa.png?alt=media")).toMatchObject({ ok: true });
+    for (const url of ["https://evil.example/logo.png", "/images/not-in-library.png", "/admin/logo.png"]) {
+      expect(await saveLogo(url)).toMatchObject({ ok: false, error: expect.stringMatching(/site images/) });
+    }
   });
 });
