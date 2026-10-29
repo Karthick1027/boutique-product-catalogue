@@ -1,0 +1,27 @@
+rules_version = '2';
+
+// Deny by default. The Next.js server uploads images with the Admin SDK after
+// verifying the admin session; these rules additionally protect direct client
+// access and restrict uploads by role, content type and size.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isAdmin() {
+      return request.auth != null && request.auth.token.get('admin', false) == true;
+    }
+
+    function isAllowedImage() {
+      return request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp|avif)');
+    }
+
+    // Catalogue and branding images are public once uploaded.
+    match /catalog/{folder}/{entityId}/{fileName} {
+      allow read: if folder in ['products', 'categories', 'branding'];
+      allow create, update: if isAdmin()
+        && folder in ['products', 'categories', 'branding']
+        && isAllowedImage();
+      allow delete: if isAdmin();
+    }
+  }
+}

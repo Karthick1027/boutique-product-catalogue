@@ -1,0 +1,49 @@
+# Firebase App Hosting configuration (requires the Blaze pay-as-you-go plan).
+# See docs/DEPLOYMENT.md. Replace every <placeholder> before the first rollout.
+# Values here are public; secrets are referenced from Cloud Secret Manager.
+
+runConfig:
+  minInstances: 0 # scale to zero when idle to keep costs low
+  maxInstances: 4
+  concurrency: 80
+  cpu: 1
+  memoryMiB: 1024
+
+env:
+  - variable: NEXT_PUBLIC_SITE_URL
+    value: https://<your-domain>
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_SITE_ENV
+    value: production # use "staging" on a staging backend so it is never indexed
+    availability: [BUILD, RUNTIME]
+
+  # Firebase web config (public identifiers from Project settings → Your apps).
+  - variable: NEXT_PUBLIC_FIREBASE_API_KEY
+    value: <web-api-key>
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+    value: <project-id>.firebaseapp.com
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+    value: <project-id>
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
+    value: <project-id>.firebasestorage.app
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_FIREBASE_APP_ID
+    value: <web-app-id>
+    availability: [BUILD, RUNTIME]
+
+  # Optional default; the number saved in Admin → Settings takes priority.
+  - variable: NEXT_PUBLIC_BAKERY_WHATSAPP_NUMBER
+    value: ""
+    availability: [BUILD, RUNTIME]
+
+  - variable: INQUIRY_STORAGE_ENABLED
+    value: "true"
+  - variable: INQUIRY_RETENTION_DAYS
+    value: "180"
+
+  # Secret: create with `firebase apphosting:secrets:set RATE_LIMIT_SALT`
+  - variable: RATE_LIMIT_SALT
+    secret: RATE_LIMIT_SALT
