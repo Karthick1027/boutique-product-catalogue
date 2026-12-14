@@ -4,10 +4,12 @@ import Link from "next/link";
 import { Container, SectionHeading } from "@/components/layout/section";
 import { CategoryCard } from "@/components/products/category-card";
 import { ProductCard, ProductGrid } from "@/components/products/product-card";
+import { ProductImage } from "@/components/products/product-image";
 import { BakeryArt } from "@/components/ui/bakery-art";
 import { ButtonLink, buttonClasses } from "@/components/ui/button";
 import { site } from "@/config/site";
 import { activeBakery } from "@/content/bakeries";
+import { cn } from "@/lib/cn";
 import { getCatalog, getSettings } from "@/lib/data/catalog";
 import { formatLeadTime } from "@/lib/dates";
 import { formatPrice } from "@/lib/money";
@@ -16,8 +18,9 @@ import { isOrderable } from "@/lib/pricing";
 import { buildGeneralMessage, buildWhatsAppUrl } from "@/lib/whatsapp/message";
 import type { Catalog, Product } from "@/types";
 
-const { heroImage } = activeBakery;
+const { customCakeImage, heroImage } = activeBakery;
 const { customCakeBanner, faqs, hero, orderingSteps } = activeBakery.home;
+const sectionSpacing = "py-5 sm:py-6 lg:py-8";
 
 export default async function HomePage() {
   const [catalog, settings] = await Promise.all([getCatalog(), getSettings()]);
@@ -58,7 +61,7 @@ export default async function HomePage() {
       {/* Hero */}
       <section aria-labelledby="hero-title" className="relative overflow-hidden">
         <div className="pointer-events-none absolute -right-40 -top-40 size-[32rem] rounded-full bg-sage-100/60 blur-3xl" aria-hidden="true" />
-        <Container className="relative grid items-center gap-10 py-10 sm:py-14 md:grid-cols-[1.05fr_1fr] md:gap-8 lg:gap-16 lg:py-20">
+        <Container className="relative grid items-center gap-6 pt-7 pb-4 sm:pt-9 sm:pb-5 md:grid-cols-[1.05fr_1fr] md:gap-8 lg:gap-12 lg:pt-12 lg:pb-6">
           <div className="max-w-xl">
             <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-sage-200 bg-surface/70 px-3.5 py-1.5 text-sm font-medium text-sage-deep">
               <span className="size-1.5 rounded-full bg-terracotta" aria-hidden="true" />
@@ -67,8 +70,8 @@ export default async function HomePage() {
             <h1 id="hero-title" className="text-[2.6rem] leading-[1.05] font-semibold text-espresso min-[400px]:text-5xl lg:text-[4.25rem]">
               {hero.headline}
             </h1>
-            <p className="mt-5 text-lg leading-relaxed text-muted">{hero.body}</p>
-            <div className="mt-8 flex flex-col gap-3 min-[420px]:flex-row">
+            <p className="mt-4 text-lg leading-relaxed text-muted">{hero.body}</p>
+            <div className="mt-6 flex flex-col gap-3 min-[420px]:flex-row">
               <ButtonLink href="/menu" size="lg" icon={<ArrowRight className="order-last size-5" aria-hidden="true" />}>
                 {hero.primaryCta}
               </ButtonLink>
@@ -83,12 +86,12 @@ export default async function HomePage() {
                 </ButtonLink>
               )}
             </div>
-            <p className="mt-6 text-sm text-muted">
+            <p className="mt-4 text-sm text-muted">
               Freshly made to order · {formatLeadTime(settings.minLeadTimeHours)} notice ·{" "}
               {[settings.pickupEnabled && "pickup", settings.deliveryEnabled && "delivery"].filter(Boolean).join(" & ") || "ordering by WhatsApp"}
             </p>
           </div>
-          <div className="relative mx-auto w-full max-w-md md:max-w-none">
+          <div className="relative mx-auto w-full max-w-md md:max-w-none md:self-end">
             <div className="relative aspect-[4/5] overflow-hidden rounded-t-[12rem] rounded-b-3xl bg-gradient-to-b from-sage-100 to-cream shadow-lift sm:aspect-[5/6]">
               {heroImage.src ? (
                 <Image
@@ -131,10 +134,10 @@ export default async function HomePage() {
       )}
 
       {catalog.categories.length > 0 && (
-        <section aria-labelledby="categories-title" className="bg-cream/50 py-14 sm:py-20">
+        <section aria-labelledby="categories-title" className={cn("bg-cream/50", sectionSpacing)}>
           <Container>
             <SectionHeading id="categories-title" eyebrow="Browse" title="Shop by category" />
-            <ul role="list" className="mt-8 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+            <ul role="list" className="mt-5 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:mt-6 sm:gap-4 lg:grid-cols-3">
               {catalog.categories.map((category) => (
                 <li key={category.id}>
                   <CategoryCard category={category} count={countByCategory.get(category.id) ?? 0} />
@@ -151,9 +154,9 @@ export default async function HomePage() {
       )}
 
       {/* Custom cake banner */}
-      <section aria-labelledby="custom-title" className="py-14 sm:py-20">
+      <section aria-labelledby="custom-title" className={sectionSpacing}>
         <Container>
-          <div className="relative grid items-center gap-8 overflow-hidden rounded-3xl bg-forest px-6 py-10 text-ivory sm:px-10 md:grid-cols-[1.4fr_1fr] lg:px-14 lg:py-14">
+          <div className="relative grid items-center gap-6 overflow-hidden rounded-3xl bg-forest px-6 py-7 text-ivory sm:px-8 md:grid-cols-[1.4fr_1fr] lg:px-12 lg:py-9">
             <div className="relative z-10">
               <p className="text-sm font-semibold uppercase tracking-[0.16em] text-sage-200">{customCakeBanner.eyebrow}</p>
               <h2 id="custom-title" className="mt-2 text-3xl font-semibold sm:text-4xl">
@@ -164,16 +167,19 @@ export default async function HomePage() {
                 {customCakeBanner.cta}
               </ButtonLink>
             </div>
-            <div className="relative mx-auto hidden w-full max-w-xs md:block" aria-hidden="true">
-              <div className="absolute inset-4 rounded-full bg-sage/40 blur-2xl" />
-              <BakeryArt kind="cupcake" className="relative" />
-            </div>
+            <ProductImage
+              src={customCakeImage}
+              alt=""
+              categoryHint="custom-cakes"
+              sizes="(min-width: 768px) 320px, 70vw"
+              className="mx-auto aspect-[4/3] w-full max-w-xs rounded-2xl"
+            />
           </div>
         </Container>
       </section>
 
       {/* How ordering works */}
-      <section id="how-it-works" aria-labelledby="how-title" className="scroll-mt-24 bg-surface py-14 sm:py-20">
+      <section id="how-it-works" aria-labelledby="how-title" className={cn("scroll-mt-24 bg-surface", sectionSpacing)}>
         <Container>
           <SectionHeading
             id="how-title"
@@ -181,7 +187,7 @@ export default async function HomePage() {
             title="From basket to bakery in four steps"
             description="No accounts and no online payment. Your order is sent as a WhatsApp message and confirmed personally by the bakery."
           />
-          <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="mt-5 grid gap-4 sm:mt-6 sm:grid-cols-2 lg:grid-cols-4">
             {orderingSteps.map((step, index) => (
               <li key={step.title} className="relative rounded-2xl border border-line bg-ivory p-6">
                 <span className="flex size-10 items-center justify-center rounded-full bg-forest font-serif text-lg font-semibold text-ivory" aria-hidden="true">
@@ -197,8 +203,8 @@ export default async function HomePage() {
 
       {/* Story */}
       {settings.story.body && (
-        <section aria-labelledby="story-title" className="py-14 sm:py-20">
-          <Container className="grid items-center gap-10 md:grid-cols-[1fr_1.3fr] lg:gap-16">
+        <section aria-labelledby="story-title" className={sectionSpacing}>
+          <Container className="grid items-center gap-6 md:grid-cols-[1fr_1.3fr] lg:gap-10">
             <div className="relative mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-full bg-cream" aria-hidden="true">
               <div className="absolute inset-0 flex items-center justify-center p-[18%]">
                 <BakeryArt kind="bread" />
@@ -221,10 +227,10 @@ export default async function HomePage() {
 
       {/* Testimonials: rendered only when the bakery adds genuine ones. */}
       {settings.testimonials.length > 0 && (
-        <section aria-labelledby="testimonials-title" className="bg-cream/50 py-14 sm:py-20">
+        <section aria-labelledby="testimonials-title" className={cn("bg-cream/50", sectionSpacing)}>
           <Container>
             <SectionHeading id="testimonials-title" eyebrow="Kind words" title="What customers say" />
-            <ul role="list" className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <ul role="list" className="mt-5 grid gap-4 sm:mt-6 md:grid-cols-2 lg:grid-cols-3">
               {settings.testimonials.map((testimonial, index) => (
                 <li key={index} className="rounded-2xl border border-line bg-surface p-6 shadow-soft">
                   <figure>
@@ -240,10 +246,10 @@ export default async function HomePage() {
       )}
 
       {/* Delivery & pickup */}
-      <section aria-labelledby="delivery-title" className="py-14 sm:py-20">
+      <section aria-labelledby="delivery-title" className={sectionSpacing}>
         <Container>
           <SectionHeading id="delivery-title" eyebrow="Getting your order" title="Pickup & delivery" />
-          <div className="mt-8 grid gap-5 md:grid-cols-2">
+          <div className="mt-5 grid gap-4 sm:mt-6 md:grid-cols-2">
             <InfoCard icon={<Store className="size-5" aria-hidden="true" />} title="Pickup" enabled={settings.pickupEnabled}>
               {settings.pickupInfo}
               {settings.pickupAddress && <span className="mt-2 block whitespace-pre-line text-espresso">{settings.pickupAddress}</span>}
@@ -260,8 +266,8 @@ export default async function HomePage() {
       </section>
 
       {/* FAQ */}
-      <section id="faq" aria-labelledby="faq-title" className="scroll-mt-24 bg-surface py-14 sm:py-20">
-        <Container className="grid gap-10 lg:grid-cols-[1fr_1.6fr]">
+      <section id="faq" aria-labelledby="faq-title" className={cn("scroll-mt-24 bg-surface", sectionSpacing)}>
+        <Container className="grid gap-6 lg:grid-cols-[1fr_1.6fr] lg:gap-8">
           <SectionHeading id="faq-title" eyebrow="Questions" title="Frequently asked questions" />
           <div className="divide-y divide-line rounded-2xl border border-line bg-ivory">
             {faqs.map((faq) => (
@@ -299,10 +305,10 @@ function ProductSection({
 }) {
   const categoryById = new Map(catalog.categories.map((category) => [category.id, category]));
   return (
-    <section aria-labelledby={`${id}-title`} className={tinted ? "bg-cream/50 py-14 sm:py-20" : "py-14 sm:py-20"}>
+    <section aria-labelledby={`${id}-title`} className={cn(sectionSpacing, tinted && "bg-cream/50")}>
       <Container>
         <SectionHeading id={`${id}-title`} eyebrow={eyebrow} title={title} action={action} />
-        <ProductGrid className="mt-8">
+        <ProductGrid className="mt-5 sm:mt-6">
           {products.map((product) => {
             const category = categoryById.get(product.categoryId);
             return (

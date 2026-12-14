@@ -18,6 +18,7 @@ export const littleOven: BakeryInput = {
   settings: {
     bakeryName: "The Little Oven",
     tagline: "Handcrafted treats, made with love.",
+    logoUrl: "/images/little-oven-logo.png",
     whatsappNumber: "+918668038093",
   },
   heroImage: {
@@ -26,6 +27,10 @@ export const littleOven: BakeryInput = {
     position: "64% center",
   },
   home,
+  customCakeImage: "/images/catalogue/theme-cake-consultation.webp",
+  paymentMethods: {
+    upiQrImage: { src: "/images/little-oven-upi-qr.jpeg", width: 655, height: 1600 },
+  },
   categories: demoCategories,
   products: demoProducts,
 };

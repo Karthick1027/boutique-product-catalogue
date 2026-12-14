@@ -8,6 +8,7 @@ type FieldProps = {
   id: string;
   label: ReactNode;
   hint?: ReactNode;
+  hintPosition?: "above" | "below";
   error?: string;
   required?: boolean;
   optional?: boolean;
@@ -16,7 +17,13 @@ type FieldProps = {
 };
 
 /** Label, hint and error wiring for one form control. */
-export function Field({ id, label, hint, error, required, optional, className, children }: FieldProps) {
+export function Field({ id, label, hint, hintPosition = "above", error, required, optional, className, children }: FieldProps) {
+  const hintText = hint && (
+    <p id={`${id}-hint`} className="text-sm text-muted">
+      {hint}
+    </p>
+  );
+
   return (
     <div className={cn("space-y-1.5", className)}>
       <label htmlFor={id} className="block text-sm font-medium text-espresso">
@@ -29,12 +36,9 @@ export function Field({ id, label, hint, error, required, optional, className, c
         )}
         {optional && <span className="font-normal text-muted"> (optional)</span>}
       </label>
-      {hint && (
-        <p id={`${id}-hint`} className="text-sm text-muted">
-          {hint}
-        </p>
-      )}
+      {hintPosition === "above" && hintText}
       {children}
+      {hintPosition === "below" && hintText}
       {error && (
         <p id={`${id}-error`} className="text-sm font-medium text-danger" role="alert">
           {error}

@@ -15,7 +15,7 @@ export default async function CheckoutPage() {
       <SectionHeading
         as="h1"
         title="Checkout"
-        description="Tell us how and when you'd like your order. You'll send it to the bakery on WhatsApp in the next step."
+        description="Tell us how and when you'd like your order, then continue to payment to review your estimate."
         className="mb-8"
       />
       <CheckoutForm products={catalog.products} settings={settings} />

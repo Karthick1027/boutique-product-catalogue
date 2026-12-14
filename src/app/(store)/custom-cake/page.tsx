@@ -2,7 +2,8 @@ import { CalendarHeart, MessagesSquare, Palette } from "lucide-react";
 import type { Metadata } from "next";
 import { CustomCakeForm } from "@/components/forms/custom-cake-form";
 import { Container, SectionHeading } from "@/components/layout/section";
-import { BakeryArt } from "@/components/ui/bakery-art";
+import { ProductImage } from "@/components/products/product-image";
+import { activeBakery } from "@/content/bakeries";
 import { getSettings } from "@/lib/data/catalog";
 import { formatLeadTime } from "@/lib/dates";
 
@@ -47,9 +48,13 @@ export default async function CustomCakePage() {
               </li>
             ))}
           </ul>
-          <div className="mx-auto hidden max-w-xs rounded-full bg-cream p-10 lg:block" aria-hidden="true">
-            <BakeryArt kind="cake" />
-          </div>
+          <ProductImage
+            src={activeBakery.customCakeImage}
+            alt=""
+            categoryHint="custom-cakes"
+            sizes="(min-width: 1024px) 320px, 70vw"
+            className="mx-auto aspect-[4/3] w-full max-w-xs rounded-2xl"
+          />
         </div>
         <CustomCakeForm settings={settings} />
       </div>

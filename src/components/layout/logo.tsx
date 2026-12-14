@@ -3,11 +3,11 @@ import Link from "next/link";
 import { cn } from "@/lib/cn";
 
 /** Text wordmark (or the uploaded logo) linking home. */
-export function Logo({ name, logoUrl, className }: { name: string; logoUrl?: string; className?: string }) {
+export function Logo({ name, logoUrl, onDark, className }: { name: string; logoUrl?: string; onDark?: boolean; className?: string }) {
   return (
     <Link href="/" className={cn("group inline-flex min-h-11 items-center gap-2.5 rounded-lg", className)} aria-label={`${name} — home`}>
       {logoUrl ? (
-        <Image src={logoUrl} alt="" width={40} height={40} className="size-10 rounded-full object-cover" unoptimized={logoUrl.startsWith("http://")} />
+        <Image src={logoUrl} alt="" width={44} height={44} className="size-9 shrink-0 rounded-full object-contain sm:size-11" unoptimized={logoUrl.startsWith("http://")} />
       ) : (
         <svg viewBox="0 0 40 40" className="size-8 shrink-0 sm:size-9" aria-hidden="true">
           {/* Theme colours, so each bakery's badge matches its palette. */}
@@ -17,7 +17,7 @@ export function Logo({ name, logoUrl, className }: { name: string; logoUrl?: str
           <path d="M20 8c2 2 2 4 0 5-2-1-2-3 0-5z" style={{ fill: "var(--color-sage-200)" }} />
         </svg>
       )}
-      <span className="truncate font-serif text-[1.2rem] font-semibold leading-none tracking-tight whitespace-nowrap text-forest min-[400px]:text-[1.35rem] sm:text-2xl">
+      <span className={cn("truncate font-serif text-[1.2rem] font-semibold leading-none tracking-tight whitespace-nowrap min-[400px]:text-[1.35rem] sm:text-2xl", onDark ? "text-ivory" : "text-forest")}>
         {name}
       </span>
     </Link>

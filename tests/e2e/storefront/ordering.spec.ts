@@ -43,19 +43,32 @@ for (const viewport of devices) {
       await expect(page.getByRole("heading", { level: 1, name: "Checkout" })).toBeVisible();
 
       // Required fields are enforced before anything is sent.
-      await page.getByRole("button", { name: "Continue to WhatsApp" }).click();
+      await page.getByRole("button", { name: "Continue to payment" }).click();
       await expect(page.getByText("Please check the highlighted fields.")).toBeVisible();
       await expect(page.getByLabel("Full name")).toHaveAttribute("aria-invalid", "true");
       await expect(page.getByLabel("Full name")).toBeFocused();
 
       await page.getByRole("radio", { name: /Delivery/ }).check({ force: true });
       await fillCheckout(page);
-      await page.getByRole("button", { name: "Continue to WhatsApp" }).click();
+      await page.getByRole("button", { name: "Continue to payment" }).click();
       await expect(page.getByText("Enter your delivery address")).toBeVisible();
       await page.getByLabel("Delivery address").fill("12 Rose Street, Indiranagar, Bengaluru");
-      await page.getByRole("button", { name: "Continue to WhatsApp" }).click();
+      await page.getByRole("button", { name: "Continue to payment" }).click();
 
-      // The server action can be slow while many browsers run in parallel.
+      await expect(page).toHaveURL("/checkout/payment");
+      await expect(page.getByRole("heading", { level: 1, name: "Payment" })).toBeVisible();
+      await expect(page.getByRole("region", { name: "Pay after bakery confirmation" }).getByText("₹3,750")).toBeVisible();
+      const methods = page.getByRole("region", { name: "Payment methods" });
+      await expect(methods.getByRole("heading", { name: "Scan a UPI QR code" })).toBeVisible();
+      await expect(methods.getByRole("heading", { name: "Other payment methods" })).toBeVisible();
+      await methods.getByText("Show merchant QR", { exact: true }).click();
+      await expect(methods.getByRole("img", { name: "Bakery UPI payment QR" })).toBeVisible();
+      await expect(methods.getByRole("link", { name: /Open full-size QR/ })).toHaveAttribute("href", "/images/little-oven-upi-qr.jpeg");
+      await page.getByRole("link", { name: "Edit checkout details" }).click();
+      await expect(page.getByLabel("Delivery address")).toHaveValue("12 Rose Street, Indiranagar, Bengaluru");
+      await expect(page.getByLabel("Full name")).toHaveValue("Asha Test");
+      await page.getByRole("button", { name: "Continue to payment" }).click();
+
       await expect(page.getByRole("heading", { name: "Your WhatsApp message is ready" })).toBeVisible({ timeout: 30_000 });
       await expect(page.getByText(/Your order has not been sent yet/)).toBeVisible();
       await expect(page.getByText(/Status: awaiting confirmation/)).toBeVisible();
@@ -84,6 +97,13 @@ for (const viewport of devices) {
     });
   });
 }
+
+test("opening payment without a checkout review offers a way back", async ({ page }) => {
+  await page.goto("/checkout/payment");
+  await expect(page.getByRole("heading", { name: "Complete checkout first" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Go to checkout" })).toHaveAttribute("href", "/checkout");
+  await expect(page.getByRole("link", { name: "Open WhatsApp", exact: true })).toHaveCount(0);
+});
 
 test("unavailable products can't be added to the basket", async ({ page }) => {
   await page.goto("/products/semi-naked-wedding-cake");

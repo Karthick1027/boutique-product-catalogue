@@ -12,13 +12,14 @@ import type { BakeryInput } from "../types";
 const STAMP = "2026-01-01T00:00:00.000Z";
 
 const categories = [
-  { id: "celebration-cakes", name: "Celebration Cakes", slug: "celebration-cakes", description: "Tiered and statement cakes for big days." },
-  { id: "cupcakes", name: "Cupcakes", slug: "cupcakes", description: "Boxes of cupcakes for gifting and parties." },
+  { id: "celebration-cakes", name: "Celebration Cakes", slug: "celebration-cakes", imageUrl: "/images/catalogue/rose-pistachio-cake.webp", description: "Tiered and statement cakes for big days." },
+  { id: "cupcakes", name: "Cupcakes", slug: "cupcakes", imageUrl: "/images/catalogue/rose-lychee-cupcakes.webp", description: "Boxes of cupcakes for gifting and parties." },
 ].map((category, index) => categorySchema.parse({ ...category, displayOrder: index, isActive: true, isDemo: true }));
 
 const products = [
   {
     id: "rose-pistachio-cake",
+    imageUrls: ["/images/catalogue/rose-pistachio-cake.webp"],
     name: "Rose & Pistachio Cake",
     categoryId: "celebration-cakes",
     shortDescription: "Rose sponge, pistachio cream and dried petals.",
@@ -33,6 +34,7 @@ const products = [
   },
   {
     id: "two-tier-blush-cake",
+    imageUrls: ["/images/catalogue/two-tier-blush-cake.webp"],
     name: "Two-Tier Blush Cake",
     categoryId: "celebration-cakes",
     shortDescription: "Vanilla bean tiers with berry compote.",
@@ -44,6 +46,7 @@ const products = [
   },
   {
     id: "red-velvet-cupcakes",
+    imageUrls: ["/images/catalogue/red-velvet-cupcakes.webp"],
     name: "Red Velvet Cupcakes",
     categoryId: "cupcakes",
     shortDescription: "Cream cheese frosting, box of 6.",
@@ -57,6 +60,7 @@ const products = [
   },
   {
     id: "rose-lychee-cupcakes",
+    imageUrls: ["/images/catalogue/rose-lychee-cupcakes.webp"],
     name: "Rose & Lychee Cupcakes",
     categoryId: "cupcakes",
     shortDescription: "Floral buttercream, box of 6.",
@@ -66,7 +70,6 @@ const products = [
 ].map((product, index) =>
   productSchema.parse({
     slug: product.id,
-    imageUrls: [],
     availability: "available",
     isPublished: true,
     displayOrder: index,
@@ -100,7 +103,11 @@ export const roseAndCrumb: BakeryInput = {
     surface: "#f5e6e4",
     text: "#3a2227",
   },
-  heroImage: { src: "", alt: "" },
+  heroImage: {
+    src: "/images/catalogue/two-tier-blush-cake.webp",
+    alt: "Two-tier celebration cake with blush pink buttercream",
+  },
+  customCakeImage: "/images/catalogue/rose-pistachio-cake.webp",
   home: {
     ...littleOvenHome,
     hero: {

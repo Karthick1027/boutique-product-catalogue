@@ -13,15 +13,15 @@ import type { Category, Product } from "@/types";
 const DEMO_TIMESTAMP = "2026-01-01T00:00:00.000Z";
 
 const rawCategories = [
-  { id: "cakes", name: "Cakes", slug: "cakes", description: "Everyday cakes and tea-time loaves." },
-  { id: "birthday-cakes", name: "Birthday Cakes", slug: "birthday-cakes", description: "Celebration cakes with a personal message." },
-  { id: "custom-cakes", name: "Custom & Theme Cakes", slug: "custom-cakes", description: "Designed with you for the occasion." },
-  { id: "anniversary-wedding", name: "Anniversary & Wedding", slug: "anniversary-wedding", description: "Elegant cakes for milestone moments." },
-  { id: "pastries-cupcakes", name: "Pastries & Cupcakes", slug: "pastries-cupcakes", description: "Individual treats and party boxes." },
-  { id: "cookies-brownies", name: "Cookies & Brownies", slug: "cookies-brownies", description: "Crisp, chewy and fudgy bakes." },
-  { id: "breads-savouries", name: "Breads & Savouries", slug: "breads-savouries", description: "Loaves, buns and savoury bakes." },
-  { id: "desserts-hampers", name: "Desserts & Gift Hampers", slug: "desserts-hampers", description: "Jars, tarts and thoughtful gift boxes." },
-  { id: "seasonal-festive", name: "Seasonal & Festive", slug: "seasonal-festive", description: "Limited bakes for the season." },
+  { id: "cakes", name: "Cakes", slug: "cakes", imageUrl: "/images/catalogue/chocolate-truffle-cake.webp", description: "Everyday cakes and tea-time loaves." },
+  { id: "birthday-cakes", name: "Birthday Cakes", slug: "birthday-cakes", imageUrl: "/images/catalogue/rainbow-sprinkle-birthday-cake.webp", description: "Celebration cakes with a personal message." },
+  { id: "custom-cakes", name: "Custom & Theme Cakes", slug: "custom-cakes", imageUrl: "/images/catalogue/theme-cake-consultation.webp", description: "Designed with you for the occasion." },
+  { id: "anniversary-wedding", name: "Anniversary & Wedding", slug: "anniversary-wedding", imageUrl: "/images/catalogue/floral-anniversary-cake.webp", description: "Elegant cakes for milestone moments." },
+  { id: "pastries-cupcakes", name: "Pastries & Cupcakes", slug: "pastries-cupcakes", imageUrl: "/images/catalogue/vanilla-bean-cupcakes.webp", description: "Individual treats and party boxes." },
+  { id: "cookies-brownies", name: "Cookies & Brownies", slug: "cookies-brownies", imageUrl: "/images/catalogue/brown-butter-choc-chip-cookies.webp", description: "Crisp, chewy and fudgy bakes." },
+  { id: "breads-savouries", name: "Breads & Savouries", slug: "breads-savouries", imageUrl: "/images/catalogue/sourdough-country-loaf.webp", description: "Loaves, buns and savoury bakes." },
+  { id: "desserts-hampers", name: "Desserts & Gift Hampers", slug: "desserts-hampers", imageUrl: "/images/catalogue/celebration-gift-hamper.webp", description: "Jars, tarts and thoughtful gift boxes." },
+  { id: "seasonal-festive", name: "Seasonal & Festive", slug: "seasonal-festive", imageUrl: "/images/catalogue/festive-cookie-box.webp", description: "Limited bakes for the season." },
 ];
 
 export const demoCategories: Category[] = rawCategories.map((category, index) =>
@@ -45,6 +45,7 @@ const demoAllergenNote =
 const rawProducts: Partial<Product>[] = [
   {
     id: "chocolate-truffle-cake",
+    imageUrls: ["/images/catalogue/chocolate-truffle-cake.webp"],
     name: "Chocolate Truffle Cake",
     categoryId: "cakes",
     shortDescription: "Layers of moist chocolate sponge and silky dark ganache.",
@@ -61,6 +62,7 @@ const rawProducts: Partial<Product>[] = [
   },
   {
     id: "classic-vanilla-sponge",
+    imageUrls: ["/images/catalogue/classic-vanilla-sponge.webp"],
     name: "Classic Vanilla Sponge",
     categoryId: "cakes",
     shortDescription: "Light vanilla sponge with fresh cream and berry compote.",
@@ -73,6 +75,7 @@ const rawProducts: Partial<Product>[] = [
   },
   {
     id: "lemon-drizzle-loaf",
+    imageUrls: ["/images/catalogue/lemon-drizzle-loaf.webp"],
     name: "Lemon Drizzle Loaf",
     categoryId: "cakes",
     shortDescription: "Zesty tea-time loaf soaked in lemon syrup.",
@@ -82,6 +85,7 @@ const rawProducts: Partial<Product>[] = [
   },
   {
     id: "rainbow-sprinkle-birthday-cake",
+    imageUrls: ["/images/catalogue/rainbow-sprinkle-birthday-cake.webp"],
     name: "Rainbow Sprinkle Birthday Cake",
     categoryId: "birthday-cakes",
     shortDescription: "Funfetti sponge with vanilla buttercream and sprinkles.",
@@ -95,6 +99,7 @@ const rawProducts: Partial<Product>[] = [
   },
   {
     id: "red-velvet-celebration-cake",
+    imageUrls: ["/images/catalogue/red-velvet-celebration-cake.webp"],
     name: "Red Velvet Celebration Cake",
     categoryId: "birthday-cakes",
     shortDescription: "Velvety cocoa sponge with cream cheese frosting.",
@@ -107,6 +112,7 @@ const rawProducts: Partial<Product>[] = [
   },
   {
     id: "theme-cake-consultation",
+    imageUrls: ["/images/catalogue/theme-cake-consultation.webp"],
     name: "Theme Cake (Design Your Own)",
     categoryId: "custom-cakes",
     shortDescription: "A starting price for themed designs — final quote on WhatsApp.",
@@ -120,6 +126,7 @@ const rawProducts: Partial<Product>[] = [
   },
   {
     id: "floral-anniversary-cake",
+    imageUrls: ["/images/catalogue/floral-anniversary-cake.webp"],
     name: "Floral Anniversary Cake",
     categoryId: "anniversary-wedding",
     shortDescription: "Two-layer cake with buttercream flowers.",
@@ -135,6 +142,7 @@ const rawProducts: Partial<Product>[] = [
   },
   {
     id: "semi-naked-wedding-cake",
+    imageUrls: ["/images/catalogue/semi-naked-wedding-cake.webp"],
     name: "Semi-Naked Wedding Cake",
     categoryId: "anniversary-wedding",
     shortDescription: "Rustic tiers dressed with seasonal fruit and flowers.",
@@ -145,6 +153,7 @@ const rawProducts: Partial<Product>[] = [
   },
   {
     id: "vanilla-bean-cupcakes",
+    imageUrls: ["/images/catalogue/vanilla-bean-cupcakes.webp"],
     name: "Vanilla Bean Cupcakes",
     categoryId: "pastries-cupcakes",
     shortDescription: "Soft cupcakes with swirled vanilla buttercream.",
@@ -159,6 +168,7 @@ const rawProducts: Partial<Product>[] = [
   },
   {
     id: "salted-caramel-eclairs",
+    imageUrls: ["/images/catalogue/salted-caramel-eclairs.webp"],
     name: "Salted Caramel Éclairs",
     categoryId: "pastries-cupcakes",
     shortDescription: "Choux pastry filled with salted caramel cream.",
@@ -171,6 +181,7 @@ const rawProducts: Partial<Product>[] = [
   },
   {
     id: "brown-butter-choc-chip-cookies",
+    imageUrls: ["/images/catalogue/brown-butter-choc-chip-cookies.webp"],
     name: "Brown Butter Choc-Chip Cookies",
     categoryId: "cookies-brownies",
     shortDescription: "Chewy centres, crisp edges and dark chocolate chunks.",
@@ -187,6 +198,7 @@ const rawProducts: Partial<Product>[] = [
   },
   {
     id: "fudgy-walnut-brownies",
+    imageUrls: ["/images/catalogue/fudgy-walnut-brownies.webp"],
     name: "Fudgy Walnut Brownies",
     categoryId: "cookies-brownies",
     shortDescription: "Dense, fudgy squares with toasted walnuts.",
@@ -201,6 +213,7 @@ const rawProducts: Partial<Product>[] = [
   },
   {
     id: "sourdough-country-loaf",
+    imageUrls: ["/images/catalogue/sourdough-country-loaf.webp"],
     name: "Sourdough Country Loaf",
     categoryId: "breads-savouries",
     shortDescription: "Slow-fermented loaf with a crackling crust.",
@@ -210,6 +223,7 @@ const rawProducts: Partial<Product>[] = [
   },
   {
     id: "herb-cheese-buns",
+    imageUrls: ["/images/catalogue/herb-cheese-buns.webp"],
     name: "Herb & Cheese Buns",
     categoryId: "breads-savouries",
     shortDescription: "Pillowy buns with herbs and melted cheese.",
@@ -220,6 +234,7 @@ const rawProducts: Partial<Product>[] = [
   },
   {
     id: "tiramisu-jar",
+    imageUrls: ["/images/catalogue/tiramisu-jar.webp"],
     name: "Tiramisu Jar",
     categoryId: "desserts-hampers",
     shortDescription: "Coffee-soaked sponge with mascarpone cream.",
@@ -232,6 +247,7 @@ const rawProducts: Partial<Product>[] = [
   },
   {
     id: "celebration-gift-hamper",
+    imageUrls: ["/images/catalogue/celebration-gift-hamper.webp"],
     name: "Celebration Gift Hamper",
     categoryId: "desserts-hampers",
     shortDescription: "Cookies, brownies and a mini loaf in a keepsake box.",
@@ -244,6 +260,7 @@ const rawProducts: Partial<Product>[] = [
   },
   {
     id: "plum-cake",
+    imageUrls: ["/images/catalogue/plum-cake.webp"],
     name: "Spiced Plum Cake",
     categoryId: "seasonal-festive",
     shortDescription: "Festive fruit cake with warm spices.",
@@ -256,6 +273,7 @@ const rawProducts: Partial<Product>[] = [
   },
   {
     id: "festive-cookie-box",
+    imageUrls: ["/images/catalogue/festive-cookie-box.webp"],
     name: "Festive Cookie Box",
     categoryId: "seasonal-festive",
     shortDescription: "Assorted decorated cookies for gifting.",
@@ -269,7 +287,6 @@ const rawProducts: Partial<Product>[] = [
 export const demoProducts: Product[] = rawProducts.map((product, index) =>
   productSchema.parse({
     slug: product.id,
-    imageUrls: [],
     availability: "available",
     isPublished: true,
     displayOrder: index,

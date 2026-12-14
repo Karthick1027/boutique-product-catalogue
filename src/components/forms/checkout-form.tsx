@@ -1,37 +1,42 @@
 "use client";
 
-import { Bike, MessageCircle, ShoppingBasket, Store } from "lucide-react";
+import { ArrowRight, Bike, ShoppingBasket, Store } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useReconciledBasket } from "@/components/cart/basket-view";
+import { ProductImage } from "@/components/products/product-image";
 import { Alert } from "@/components/ui/alert";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Checkbox, describedBy, Field, Input, Select, Textarea } from "@/components/ui/field";
-import { basketActions } from "@/lib/cart/store";
 import { cn } from "@/lib/cn";
 import { earliestOrderDate, formatDisplayDate, formatLeadTime, latestOrderDate, validateOrderDate, weekdayNames } from "@/lib/dates";
 import { formatPrice } from "@/lib/money";
-import { prepareOrderHandoff, type WhatsAppHandoff as Handoff } from "@/lib/ordering/handoff";
+import { prepareOrderHandoff } from "@/lib/ordering/handoff";
 import { requiredLeadTimeHours } from "@/lib/ordering/prepare";
 import { normalizeCustomerPhone, toWhatsAppDigits } from "@/lib/phone";
 import { computeTotals } from "@/lib/pricing";
 import { orderInquiryInputSchema, toFieldErrors } from "@/lib/validation/schemas";
 import type { BusinessSettings, Fulfilment, Product } from "@/types";
+import { useCheckoutFlow } from "./checkout-flow";
 import { focusFirstError, honeypotProps } from "./form-utils";
 import { NotConfiguredNote } from "./not-configured-note";
-import { WhatsAppHandoff } from "./whatsapp-handoff";
 
 const ID = "checkout";
 
 type CheckoutFormProps = { products: Product[]; settings: BusinessSettings };
 
 export function CheckoutForm({ products, settings }: CheckoutFormProps) {
+  const router = useRouter();
+  const { review, setReview } = useCheckoutFlow();
+  const draft = review?.details;
   const { priced, unavailable, hydrated, productsById } = useReconciledBasket(products);
-  const [fulfilment, setFulfilment] = useState<Fulfilment>(settings.pickupEnabled || !settings.deliveryEnabled ? "pickup" : "delivery");
+  const [fulfilment, setFulfilment] = useState<Fulfilment>(
+    draft?.fulfilment ?? (settings.pickupEnabled || !settings.deliveryEnabled ? "pickup" : "delivery"),
+  );
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
-  const [handoff, setHandoff] = useState<Handoff | null>(null);
 
   const orderingConfigured = Boolean(toWhatsAppDigits(settings.whatsappNumber));
   const totals = computeTotals(priced, settings, fulfilment);
@@ -53,27 +58,6 @@ export function CheckoutForm({ products, settings }: CheckoutFormProps) {
         <span className="sr-only" role="status">
           Loading checkout…
         </span>
-      </div>
-    );
-  }
-
-  if (handoff) {
-    return (
-      <div className="mx-auto max-w-2xl">
-        <WhatsAppHandoff handoff={handoff}>
-          <div className="mt-6 flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-muted">Sent the message? You can clear your basket now.</p>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                basketActions.clear();
-                setHandoff(null);
-              }}
-            >
-              I&apos;ve sent it — clear basket
-            </Button>
-          </div>
-        </WhatsAppHandoff>
       </div>
     );
   }
@@ -130,7 +114,7 @@ export function CheckoutForm({ products, settings }: CheckoutFormProps) {
       if (dateError) errors.preferredDate = dateError;
     }
     delete errors.items;
-    if (Object.keys(errors).length > 0) {
+    if (!parsed.success || Object.keys(errors).length > 0) {
       setFieldErrors(errors);
       setFormError("Please check the highlighted fields.");
       focusFirstError(errors, ID);
@@ -140,8 +124,8 @@ export function CheckoutForm({ products, settings }: CheckoutFormProps) {
 
     const result = prepareOrderHandoff(payload, products, settings, new Date());
     if (result.ok) {
-      setHandoff(result.data);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      setReview({ details: parsed.data, totals, handoff: result.data });
+      router.push("/checkout/payment");
     } else {
       setFormError(result.error);
       if (result.fieldErrors) {
@@ -178,6 +162,7 @@ export function CheckoutForm({ products, settings }: CheckoutFormProps) {
               <Input
                 id={`${ID}-customerName`}
                 name="customerName"
+                defaultValue={draft?.customerName}
                 autoComplete="name"
                 required
                 maxLength={80}
@@ -189,11 +174,13 @@ export function CheckoutForm({ products, settings }: CheckoutFormProps) {
               label="WhatsApp number"
               required
               hint="10-digit mobile, or include the country code."
+              hintPosition="below"
               error={err("customerPhone")}
             >
               <Input
                 id={`${ID}-customerPhone`}
                 name="customerPhone"
+                defaultValue={draft?.customerPhone}
                 type="tel"
                 inputMode="tel"
                 autoComplete="tel"
@@ -237,6 +224,7 @@ export function CheckoutForm({ products, settings }: CheckoutFormProps) {
                 <Textarea
                   id={`${ID}-addressLine`}
                   name="addressLine"
+                  defaultValue={draft?.addressLine}
                   autoComplete="street-address"
                   rows={3}
                   maxLength={400}
@@ -249,6 +237,7 @@ export function CheckoutForm({ products, settings }: CheckoutFormProps) {
                 <Input
                   id={`${ID}-postalCode`}
                   name="postalCode"
+                  defaultValue={draft?.postalCode}
                   autoComplete="postal-code"
                   inputMode="numeric"
                   maxLength={12}
@@ -274,6 +263,7 @@ export function CheckoutForm({ products, settings }: CheckoutFormProps) {
               <Input
                 id={`${ID}-preferredDate`}
                 name="preferredDate"
+                defaultValue={draft?.preferredDate}
                 type="date"
                 min={minDate}
                 max={maxDate}
@@ -286,7 +276,7 @@ export function CheckoutForm({ products, settings }: CheckoutFormProps) {
                 id={`${ID}-timeSlot`}
                 name="timeSlot"
                 required
-                defaultValue=""
+                defaultValue={draft?.timeSlot ?? ""}
                 {...describedBy(`${ID}-timeSlot`, { error: err("timeSlot") })}
               >
                 <option value="" disabled>
@@ -314,6 +304,7 @@ export function CheckoutForm({ products, settings }: CheckoutFormProps) {
             <Textarea
               id={`${ID}-instructions`}
               name="instructions"
+              defaultValue={draft?.instructions}
               rows={4}
               maxLength={1000}
               {...describedBy(`${ID}-instructions`, { hint: true, error: err("instructions") })}
@@ -323,6 +314,7 @@ export function CheckoutForm({ products, settings }: CheckoutFormProps) {
             <Checkbox
               id={`${ID}-consent`}
               name="consent"
+              defaultChecked={draft?.consent}
               required
               label="I agree to share these details with the bakery on WhatsApp to arrange my order."
               description="Your details are used only for this order inquiry."
@@ -354,13 +346,13 @@ export function CheckoutForm({ products, settings }: CheckoutFormProps) {
             className="w-full sm:w-auto"
             disabled={!orderingConfigured || priced.length === 0}
             aria-describedby={!orderingConfigured ? `${ID}-not-configured` : undefined}
-            icon={<MessageCircle className="size-5" aria-hidden="true" />}
+            icon={<ArrowRight className="order-last size-5" aria-hidden="true" />}
           >
-            Continue to WhatsApp
+            Continue to payment
           </Button>
           {!orderingConfigured && <NotConfiguredNote id={`${ID}-not-configured`} />}
           <p className="text-sm text-muted">
-            Next, we&apos;ll show your order message. You&apos;ll open WhatsApp and press Send — the bakery then confirms your order.
+            Review your estimate and send your order to the bakery on the next page.
           </p>
         </div>
       </form>
@@ -372,7 +364,14 @@ export function CheckoutForm({ products, settings }: CheckoutFormProps) {
         <ul role="list" className="mt-4 divide-y divide-line">
           {priced.map((line, index) => (
             <li key={`${line.productId}-${index}`} className="flex justify-between gap-4 py-3 text-sm">
-              <div className="min-w-0">
+              <ProductImage
+                src={productsById.get(line.productId)?.imageUrls[0]}
+                alt=""
+                categoryHint=""
+                sizes="40px"
+                className="size-10 shrink-0 rounded-lg"
+              />
+              <div className="min-w-0 flex-1">
                 <p className="font-medium text-espresso">
                   {line.productName} <span className="text-muted">× {line.quantity}</span>
                 </p>

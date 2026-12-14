@@ -3,11 +3,15 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BasketView } from "@/components/cart/basket-view";
 import { CheckoutForm } from "@/components/forms/checkout-form";
+import { CheckoutFlow, useCheckoutFlow } from "@/components/forms/checkout-flow";
+import { PaymentReview } from "@/components/forms/payment-review";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { basketActions } from "@/lib/cart/store";
 import type { NewBasketLine } from "@/lib/cart/basket";
 import { categorySchema } from "@/lib/validation/schemas";
 import { makeProduct, makeSettings, makeSimpleProduct } from "../support/fixtures";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 
 const products = [makeProduct(), makeSimpleProduct()];
 const categories = [categorySchema.parse({ id: "cakes", name: "Cakes", slug: "cakes" })];
@@ -80,11 +84,20 @@ describe("BasketView", () => {
 });
 
 describe("CheckoutForm", () => {
+  function CheckoutSteps({ settings }: { settings: ReturnType<typeof makeSettings> }) {
+    const { review } = useCheckoutFlow();
+    return review ? <PaymentReview /> : <CheckoutForm products={products} settings={settings} />;
+  }
+
+  function view(settings = makeSettings()) {
+    return render(<CheckoutFlow><CheckoutSteps settings={settings} /></CheckoutFlow>);
+  }
+
   it("requires all mandatory fields before preparing a message", async () => {
     const user = userEvent.setup();
     act(() => void basketActions.add(line()));
-    render(<CheckoutForm products={products} settings={makeSettings()} />);
-    await user.click(screen.getByRole("button", { name: "Continue to WhatsApp" }));
+    view();
+    await user.click(screen.getByRole("button", { name: "Continue to payment" }));
 
     expect(screen.getByText("Please check the highlighted fields.")).toBeInTheDocument();
     expect(screen.getByLabelText(/Full name/)).toHaveAttribute("aria-invalid", "true");
@@ -98,7 +111,7 @@ describe("CheckoutForm", () => {
   it("asks for an address only when delivery is chosen", async () => {
     const user = userEvent.setup();
     act(() => void basketActions.add(line()));
-    render(<CheckoutForm products={products} settings={makeSettings()} />);
+    view();
     expect(screen.queryByLabelText(/Delivery address/)).not.toBeInTheDocument();
     await user.click(screen.getByRole("radio", { name: /Delivery/ }));
     expect(screen.getByLabelText(/Delivery address/)).toBeInTheDocument();
@@ -111,13 +124,13 @@ describe("CheckoutForm", () => {
     await user.type(dateInput, dateInput.min);
     await user.selectOptions(screen.getByLabelText(/Preferred time/), "Evening");
     await user.click(screen.getByRole("checkbox", { name: /I agree/ }));
-    await user.click(screen.getByRole("button", { name: "Continue to WhatsApp" }));
+    await user.click(screen.getByRole("button", { name: "Continue to payment" }));
   }
 
   it("builds the WhatsApp message in the browser for the bakery's own number, without claiming the order is confirmed", async () => {
     const user = userEvent.setup();
     act(() => void basketActions.add(line({ quantity: 2 })));
-    render(<CheckoutForm products={products} settings={makeSettings()} />);
+    view();
     await fillAndSubmit(user);
 
     expect(await screen.findByRole("heading", { name: "Your WhatsApp message is ready" })).toBeInTheDocument();
@@ -136,7 +149,7 @@ describe("CheckoutForm", () => {
   it("prices the order from the catalogue, not from prices saved in the basket", async () => {
     const user = userEvent.setup();
     act(() => void basketActions.add(line({ snapshot: { ...line().snapshot, unitPricePaise: 1 } })));
-    render(<CheckoutForm products={products} settings={makeSettings()} />);
+    view();
     await fillAndSubmit(user);
     const href = (await screen.findByRole("link", { name: /Open WhatsApp/ })).getAttribute("href")!;
     expect(new URL(href).searchParams.get("text")).toContain("Subtotal: ₹1,250");
@@ -146,7 +159,7 @@ describe("CheckoutForm", () => {
     const user = userEvent.setup();
     const fetchSpy = vi.spyOn(globalThis, "fetch");
     act(() => void basketActions.add(line()));
-    render(<CheckoutForm products={products} settings={makeSettings()} />);
+    view();
     await fillAndSubmit(user);
     await screen.findByRole("heading", { name: "Your WhatsApp message is ready" });
     expect(fetchSpy).not.toHaveBeenCalled();
@@ -154,9 +167,9 @@ describe("CheckoutForm", () => {
 
   it("explains when WhatsApp ordering isn't configured", () => {
     act(() => void basketActions.add(line()));
-    render(<CheckoutForm products={products} settings={makeSettings({ whatsappNumber: "" })} />);
+    view(makeSettings({ whatsappNumber: "" }));
     expect(screen.getByText("Ordering isn't set up yet")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Continue to WhatsApp" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Continue to payment" })).toBeDisabled();
   });
 });
 

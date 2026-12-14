@@ -190,7 +190,14 @@ export function CustomCakeForm({ settings }: CustomCakeFormProps) {
               {...describedBy(`${ID}-customerName`, { error: err("customerName") })}
             />
           </Field>
-          <Field id={`${ID}-customerPhone`} label="WhatsApp number" required hint="10-digit mobile, or include the country code." error={err("customerPhone")}>
+          <Field
+            id={`${ID}-customerPhone`}
+            label="WhatsApp number"
+            required
+            hint="10-digit mobile, or include the country code."
+            hintPosition="below"
+            error={err("customerPhone")}
+          >
             <Input
               id={`${ID}-customerPhone`}
               name="customerPhone"

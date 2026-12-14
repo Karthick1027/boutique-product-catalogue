@@ -91,6 +91,7 @@ export function BasketView({ products, categories, deliveryFee, deliveryEnabled 
                 key={entry.line.lineId}
                 entry={entry}
                 categorySlug={slugByCategory.get(productsById.get(entry.line.productId)?.categoryId ?? "") ?? ""}
+                imageUrl={productsById.get(entry.line.productId)?.imageUrls[0] ?? entry.line.snapshot.imageUrl}
                 canEdit={productsById.has(entry.line.productId) && entry.status !== "unavailable"}
                 onEdit={() => setEditing(entry)}
               />
@@ -179,11 +180,13 @@ function CheckoutButton({ enabled }: { enabled: boolean }) {
 function BasketLineRow({
   entry,
   categorySlug,
+  imageUrl,
   canEdit,
   onEdit,
 }: {
   entry: ReconciledLine;
   categorySlug: string;
+  imageUrl: string | null;
   canEdit: boolean;
   onEdit: () => void;
 }) {
@@ -195,7 +198,7 @@ function BasketLineRow({
     <li className={entry.status === "unavailable" ? "bg-danger-50/50 p-4 sm:p-5" : "p-4 sm:p-5"}>
       <div className="flex gap-4">
         <ProductImage
-          src={line.snapshot.imageUrl}
+          src={imageUrl}
           alt=""
           categoryHint={categorySlug}
           sizes="96px"

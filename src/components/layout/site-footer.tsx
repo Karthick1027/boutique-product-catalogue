@@ -3,6 +3,7 @@ import Link from "next/link";
 import { formatPhoneForDisplay } from "@/lib/phone";
 import { buildGeneralMessage, buildWhatsAppUrl } from "@/lib/whatsapp/message";
 import type { BusinessSettings, DataSource } from "@/types";
+import { Logo } from "./logo";
 import { storeNav } from "./nav-items";
 
 export function SiteFooter({ settings, source }: { settings: BusinessSettings; source: DataSource }) {
@@ -18,7 +19,11 @@ export function SiteFooter({ settings, source }: { settings: BusinessSettings; s
     <footer className="mt-auto border-t border-line bg-forest text-ivory">
       <div className="mx-auto grid max-w-7xl gap-10 px-safe py-14 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
         <div className="space-y-3 sm:col-span-2 lg:col-span-1">
-          <p className="font-serif text-2xl font-semibold">{settings.bakeryName}</p>
+          {settings.logoUrl ? (
+            <Logo name={settings.bakeryName} logoUrl={settings.logoUrl} onDark />
+          ) : (
+            <p className="font-serif text-2xl font-semibold">{settings.bakeryName}</p>
+          )}
           {settings.tagline && <p className="max-w-xs text-ivory/75">{settings.tagline}</p>}
           {socials.length > 0 && (
             <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-2">

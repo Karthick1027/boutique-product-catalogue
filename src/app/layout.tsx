@@ -29,6 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: `${name} — ${settings.tagline || brand.tagline}`, template: `%s · ${name}` },
     description: brand.description,
     applicationName: name,
+    icons: { icon: settings.logoUrl || "/images/bakery-icon.svg" },
     alternates: { canonical: "/" },
     openGraph: {
       type: "website",

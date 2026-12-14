@@ -29,6 +29,13 @@ export type HomeContent = {
   faqs: { question: string; answer: string }[];
 };
 
+export type BakeryPaymentMethods = {
+  /** Public merchant QR issued by the bakery's payment provider. */
+  upiQrImage?: { src: `/images/${string}`; width: number; height: number };
+  /** Payment methods the bakery has confirmed it accepts. */
+  other?: readonly string[];
+};
+
 /** What a bakery's folder in src/content/bakeries provides. */
 export type BakeryInput = {
   /** Stable ID used to choose the bakery at build time (NEXT_PUBLIC_BAKERY_ID). Lowercase letters, numbers, hyphens. */
@@ -43,6 +50,8 @@ export type BakeryInput = {
   theme?: BakeryTheme;
   /** Photo in public/images, or src "" for the illustrated cake. `position` keeps the subject in view when cropped. */
   heroImage: { src: string; alt: string; position?: string };
+  customCakeImage?: string;
+  paymentMethods?: BakeryPaymentMethods;
   home: HomeContent;
   categories: Category[];
   products: Product[];
