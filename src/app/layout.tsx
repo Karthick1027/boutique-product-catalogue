@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
+import { FirebaseAnalytics } from "@/components/layout/firebase-analytics";
 import { site } from "@/config/site";
 import "./globals.css";
 
@@ -27,7 +28,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
   return (
     <html lang={site.locale} style={theme as CSSProperties}>
-      <body className="flex min-h-screen flex-col">{children}</body>
+      <body className="flex min-h-screen flex-col">
+        {children}
+        {process.env.NODE_ENV === "production" && site.isProduction && <FirebaseAnalytics />}
+      </body>
     </html>
   );
 }

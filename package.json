@@ -16,6 +16,7 @@
     "deploy:hosting": "npm run build && firebase deploy --only hosting"
   },
   "dependencies": {
+    "firebase": "12.17.0",
     "lucide-react": "^1.91.0",
     "next": "^16.4.5",
     "react": "19.3.0",
