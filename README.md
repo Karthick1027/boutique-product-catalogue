@@ -1,6 +1,6 @@
 # Boutique Product Catalogue
 
-A reusable boutique website for sarees, kurtis, salwar suits, lehengas, blouses and accessories. Customers can browse collections, search and filter, view product details and start a WhatsApp conversation about a specific piece.
+A responsive, reusable boutique website for sarees, kurtis, salwar suits, lehengas, blouses and accessories. Customers can browse collections, search and filter, view product details and start a WhatsApp conversation about a specific piece.
 
 ## Get started
 
