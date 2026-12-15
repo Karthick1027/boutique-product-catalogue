@@ -49,14 +49,14 @@ export function Drawer({
         if (event.target === ref.current) onClose();
       }}
       className={cn(
-        "fixed inset-y-0 m-0 h-dvh max-h-none w-[min(22rem,88vw)] max-w-none bg-transparent p-0 backdrop:bg-espresso/40",
+        "fixed inset-y-0 m-0 h-dvh max-h-none w-[min(23rem,88vw)] max-w-none bg-transparent p-0 backdrop:bg-espresso/55",
         side === "right" ? "left-auto right-0" : "left-0 right-auto",
       )}
     >
       {open && (
         <div className="flex h-full flex-col bg-ivory">
-          <div className="flex items-center justify-between border-b border-line px-5 py-3">
-            <h2 id={titleId} className="text-lg font-semibold">
+          <div className="flex items-center justify-between border-b border-line bg-surface px-5 py-3">
+            <h2 id={titleId} className="text-2xl text-forest">
               {title}
             </h2>
             <button

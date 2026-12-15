@@ -47,8 +47,8 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
   const enquiryUrl = buildWhatsAppUrl(site.contact.whatsapp, buildProductQuestionMessage(site.name, product.name, productUrl));
 
   return (
-    <Container className="py-7 sm:py-11">
-      <nav aria-label="Breadcrumb" className="mb-6">
+    <Container className="py-6 sm:py-10 lg:pb-16">
+      <nav aria-label="Breadcrumb" className="mb-5 border-b border-line pb-4 sm:mb-7">
         <ol className="flex flex-wrap items-center gap-2 text-sm text-muted">
           <li><Link href="/collections" className="hover:underline">Collections</Link></li>
           {category && (
@@ -63,19 +63,19 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
         </ol>
       </nav>
 
-      <div className="grid gap-8 md:grid-cols-2 lg:gap-17">
+      <div className="grid items-start gap-7 md:grid-cols-2 lg:gap-15">
         <ProductGallery key={product.slug} images={product.imageUrls} name={product.name} />
-        <div className="min-w-0 md:pt-7">
-          <p className="text-xs font-semibold tracking-[0.18em] text-terracotta-deep uppercase">{category?.name}</p>
-          <h1 className="mt-3 text-4xl leading-tight text-forest sm:text-5xl lg:text-6xl">{product.name}</h1>
-          <p className="mt-4 text-lg text-espresso">{product.price === undefined ? "Price on enquiry" : formatPrice(product.price)}</p>
-          <p className="mt-6 max-w-prose leading-relaxed text-muted">{product.description}</p>
-          <dl className="mt-7 divide-y divide-line border-y border-line text-sm">
+        <div className="min-w-0 rounded-xs border border-line bg-surface p-5 sm:p-8 lg:p-10">
+          {category && <p className="eyebrow mb-3 text-terracotta-deep">{category.name}</p>}
+          <h1 className="text-[clamp(2.35rem,5vw,4.25rem)] leading-[1.04] text-forest [overflow-wrap:anywhere]">{product.name}</h1>
+          <p className="mt-4 text-lg font-semibold text-forest">{product.price === undefined ? "Price on enquiry" : formatPrice(product.price)}</p>
+          <p className="mt-5 max-w-prose leading-relaxed text-muted">{product.description}</p>
+          <dl className="mt-6 divide-y divide-line border-y border-line text-sm">
             <ProductDetail label="Availability" values={[availabilityLabels[product.availability]]} />
             <ProductDetail label="Available sizes" values={product.sizes} />
             <ProductDetail label="Available colours" values={product.colours} />
           </dl>
-          <div className="mt-7">
+          <div className="mt-6">
             {enquiryUrl ? (
               <a href={enquiryUrl} target="_blank" rel="noopener noreferrer" className={buttonClasses("whatsapp", "lg", "w-full sm:w-auto")}>
                 <MessageCircle size={19} aria-hidden="true" /> Enquire Now <span className="sr-only">on WhatsApp</span>
@@ -94,9 +94,9 @@ function ProductDetail({ label, values }: { label: string; values: string[] }) {
   if (!values.length) return null;
 
   return (
-    <div className="grid grid-cols-[minmax(7.5rem,1fr)_2fr] gap-3 py-3.5">
+    <div className="grid grid-cols-[minmax(6rem,1fr)_1.5fr] gap-2 py-3.5 sm:gap-3">
       <dt className="font-semibold">{label}</dt>
-      <dd className="text-muted">{values.join(", ")}</dd>
+      <dd className="text-muted [overflow-wrap:anywhere]">{values.join(", ")}</dd>
     </div>
   );
 }

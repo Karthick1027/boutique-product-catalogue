@@ -15,10 +15,10 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
         sizes="(min-width: 768px) 50vw, 100vw"
         preload={active === 0}
         fit="contain"
-        className="aspect-[4/5]"
+        className="aspect-[4/5] rounded-xs border border-line sm:aspect-[5/6]"
       />
       {images.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto p-1" role="group" aria-label="Product photos">
+        <div className="flex gap-2 overflow-x-auto p-1.5" role="group" aria-label="Product photos">
           {images.map((src, index) => (
             <button
               key={src + index}
@@ -26,7 +26,7 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
               onClick={() => setActive(index)}
               aria-label={"Show photo " + (index + 1)}
               aria-pressed={index === active}
-              className={cn("relative size-17 shrink-0 overflow-hidden border-2 sm:size-20", index === active ? "border-forest" : "border-transparent")}
+              className={cn("relative size-17 shrink-0 overflow-hidden rounded-xs border-2 transition-colors sm:size-20", index === active ? "border-forest" : "border-line hover:border-line-strong")}
             >
               <Image src={src} alt="" fill sizes="80px" className="object-cover object-top" />
             </button>

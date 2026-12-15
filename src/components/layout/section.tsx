@@ -17,11 +17,11 @@ export function SectionHeading({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between", className)}>
+    <div className={cn("flex flex-col gap-4 sm:flex-row sm:items-end", action ? "sm:justify-between" : undefined, className)}>
       <div className="max-w-2xl">
-        {eyebrow && <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-terracotta-deep">{eyebrow}</p>}
-        <Heading id={id} className={Heading === "h1" ? "text-5xl sm:text-6xl" : "text-4xl sm:text-5xl"}>{title}</Heading>
-        {description && <p className="mt-4 text-base leading-relaxed text-muted">{description}</p>}
+        {eyebrow && <p className="eyebrow mb-3 text-terracotta-deep">{eyebrow}</p>}
+        <Heading id={id} className={cn("text-balance text-forest", Heading === "h1" ? "text-5xl leading-[1.04] sm:text-6xl lg:text-7xl" : "text-4xl leading-[1.08] sm:text-5xl lg:text-6xl")}>{title}</Heading>
+        {description && <p className="mt-4 max-w-md text-base leading-relaxed text-muted">{description}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>

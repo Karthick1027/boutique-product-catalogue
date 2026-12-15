@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, MessageCircle, Search } from "lucide-react";
+import { ArrowUpRight, Menu, MessageCircle, Search } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { buttonClasses } from "@/components/ui/button";
@@ -16,14 +16,14 @@ export function MobileNav({ whatsappUrl }: { whatsappUrl: string | null }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex size-11 items-center justify-center rounded-full text-espresso hover:bg-sage-50 lg:hidden"
+        className="inline-flex size-11 items-center justify-center rounded-full text-forest hover:bg-cream xl:hidden"
         aria-label="Open menu"
         aria-haspopup="dialog"
         aria-expanded={open}
       >
         <Menu className="size-6" aria-hidden="true" />
       </button>
-      <Drawer open={open} onClose={close} title="Menu">
+      <Drawer open={open} onClose={close} title="Menu" side="left">
         <div className="space-y-6 px-5 py-5">
           <form action="/collections" role="search" onSubmit={close}>
             <label htmlFor="mobile-search" className="sr-only">
@@ -48,9 +48,9 @@ export function MobileNav({ whatsappUrl }: { whatsappUrl: string | null }) {
                   <Link
                     href={item.href}
                     onClick={close}
-                    className="flex min-h-13 items-center font-serif text-xl text-espresso hover:text-forest"
+                    className="flex min-h-13 items-center justify-between gap-2 font-serif text-xl text-forest hover:underline"
                   >
-                    {item.label}
+                    {item.label}<ArrowUpRight size={15} className="text-terracotta-deep" aria-hidden="true" />
                   </Link>
                 </li>
               ))}

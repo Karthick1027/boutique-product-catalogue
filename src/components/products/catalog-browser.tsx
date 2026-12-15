@@ -81,7 +81,7 @@ export function CatalogBrowser({ products, categories }: CatalogBrowserProps) {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-4">
+      <div className="space-y-4 rounded-xs border border-line bg-surface p-3 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="relative flex-1">
             <label htmlFor="catalog-search" className="sr-only">
@@ -96,7 +96,7 @@ export function CatalogBrowser({ products, categories }: CatalogBrowserProps) {
               placeholder="Search by product name"
               enterKeyHint="search"
               autoComplete="off"
-              className="min-h-12 w-full border border-line-strong bg-surface pl-12 pr-12 text-base focus-visible:border-forest"
+              className="min-h-12 w-full rounded-xs border border-line-strong bg-ivory pr-12 pl-12 text-base focus-visible:border-forest"
             />
             {query && (
               <button
@@ -118,7 +118,7 @@ export function CatalogBrowser({ products, categories }: CatalogBrowserProps) {
                 id="catalog-sort"
                 value={sort}
                 onChange={(event) => updateParams({ sort: event.target.value === "featured" ? null : event.target.value, page: null })}
-                className="min-h-12 w-full appearance-none border border-line-strong bg-surface pl-4 pr-10 text-base focus-visible:border-forest"
+                className="min-h-12 w-full appearance-none rounded-xs border border-line-strong bg-ivory pr-10 pl-4 text-base focus-visible:border-forest"
               >
                 {sortOptions.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -133,8 +133,8 @@ export function CatalogBrowser({ products, categories }: CatalogBrowserProps) {
           </div>
         </div>
 
-        <div role="group" aria-label="Filter by category" className="-mx-4 overflow-x-auto px-4 scrollbar-none sm:mx-0 sm:px-0">
-          <div className="flex w-max gap-2 pb-1 sm:w-auto sm:flex-wrap">
+        <div role="group" aria-label="Filter by category">
+          <div className="flex flex-wrap gap-2">
             <CategoryChip active={!activeCategory} onClick={() => updateParams({ category: null, page: null })}>
               All <span className="text-current/70">({products.length})</span>
             </CategoryChip>
@@ -151,7 +151,7 @@ export function CatalogBrowser({ products, categories }: CatalogBrowserProps) {
         </div>
       </div>
 
-      <p className="text-sm text-muted" aria-live="polite">
+      <p className="border-b border-line pb-3 text-sm text-muted [overflow-wrap:anywhere]" aria-live="polite">
         {pageData.total === 0
           ? "No products found"
           : `Showing ${pageData.items.length} of ${pageData.total} ${pageData.total === 1 ? "product" : "products"}`}
@@ -192,8 +192,6 @@ export function CatalogBrowser({ products, categories }: CatalogBrowserProps) {
                   <ProductCard
                     product={product}
                     categoryName={category?.name ?? ""}
-
-
                   />
                 </li>
               );
@@ -219,8 +217,8 @@ function CategoryChip({ active, onClick, children }: { active: boolean; onClick:
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "inline-flex min-h-11 items-center gap-1 whitespace-nowrap border px-4 text-sm font-medium transition-colors",
-        active ? "border-forest bg-forest text-on-accent" : "border-line-strong bg-surface text-espresso hover:border-forest hover:bg-sage-50",
+        "inline-flex min-h-11 items-center gap-1 rounded-full border px-3 text-left text-sm font-medium transition-colors sm:px-4",
+        active ? "border-forest bg-forest text-on-accent" : "border-line bg-surface text-espresso hover:border-forest hover:bg-cream",
       )}
     >
       {children}

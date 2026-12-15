@@ -1,20 +1,26 @@
+import { Sparkles } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { Sparkles } from "lucide-react";
 import { site } from "@/config/site";
+import { cn } from "@/lib/cn";
 
-export function Logo() {
+export function Logo({ inverse = false }: { inverse?: boolean }) {
   return (
-    <Link href="/" className="inline-flex min-h-12 items-center gap-2.5" aria-label={site.name + " home"}>
+    <Link href="/" className={cn("inline-flex min-h-12 items-center", inverse && "focus-visible:outline-on-accent")} aria-label={site.name + " home"}>
       {site.logo ? (
-        <span className="relative h-10 w-40 sm:h-12 sm:w-52">
-          <Image src={site.logo} alt={site.name} fill sizes="(min-width: 640px) 208px, 160px" className="object-contain object-left" />
+        <span className="relative h-10 w-32 sm:h-12 sm:w-44">
+          <Image src={site.logo} alt="" fill sizes="(min-width: 640px) 176px, 128px" className="object-contain object-left" />
         </span>
       ) : (
-        <>
-          <Sparkles className="size-5 shrink-0 text-terracotta-deep" strokeWidth={1.35} aria-hidden="true" />
-          <span className="font-serif text-lg leading-tight tracking-tight sm:text-[1.35rem]">{site.name}</span>
-        </>
+        <span className={cn("flex items-center gap-2.5", inverse ? "text-on-accent" : "text-forest")}>
+          <span className="grid size-8 shrink-0 place-items-center rounded-full border border-current">
+            <Sparkles size={16} strokeWidth={1.35} aria-hidden="true" />
+          </span>
+          <span className="min-w-0 leading-none">
+            <span className="block font-serif text-2xl tracking-tight sm:text-[1.75rem]">{site.name}</span>
+            {site.tagline && <span className="mt-1 block text-[0.56rem] font-semibold tracking-[0.18em] uppercase">{site.tagline}</span>}
+          </span>
+        </span>
       )}
     </Link>
   );

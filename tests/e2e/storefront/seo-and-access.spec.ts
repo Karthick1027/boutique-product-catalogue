@@ -4,7 +4,7 @@ test("exports pages, metadata, sitemap and a real 404", async ({ page, request, 
   for (const path of ["/", "/collections", "/about", "/contact", "/products/plum-zari-silk-saree"]) {
     const response = await page.goto(path);
     expect(response?.status()).toBe(200);
-    await expect(page).toHaveTitle(/Boutique Product Catalogue/);
+    await expect(page).toHaveTitle(/Heritage/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", (path === "/" ? baseURL : baseURL + path) ?? "");
     await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", "/images/boutique/mark.svg");
   }

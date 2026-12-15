@@ -4,11 +4,13 @@ for (const width of [375, 768, 1440]) {
   test("renders the home and collection grids at " + width + "px", async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "A wardrobe rooted in craft." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Timeless Traditions" })).toBeVisible();
     await expect(page.getByAltText("A plum silk saree", { exact: false })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Shop by occasion" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Curated collections" })).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
 
-    await page.getByRole("link", { name: "Explore collections" }).click();
+    await page.getByRole("link", { name: "Shop now" }).click();
     await expect(page.getByRole("heading", { name: "Collections", exact: true })).toBeVisible();
     await expect(page.getByRole("searchbox")).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

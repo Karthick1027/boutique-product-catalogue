@@ -13,7 +13,7 @@ const variants = {
 
 export function buttonClasses(variant: Variant = "primary", size: Size = "md", className?: string) {
   return cn(
-    "inline-flex items-center justify-center gap-2 text-center text-sm font-medium transition-colors disabled:opacity-55",
+    "inline-flex items-center justify-center gap-2.5 rounded-xs text-center text-sm font-semibold transition-colors disabled:opacity-55",
     variants[variant],
     size === "lg" ? "min-h-13 px-6" : "min-h-11 px-4",
     className,
