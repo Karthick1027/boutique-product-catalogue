@@ -1,41 +1,22 @@
 import Image from "next/image";
-import { artKindFor, artTints, BakeryArt } from "@/components/ui/bakery-art";
+import { ImageIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-/** Emulator and other local URLs can't go through the image optimiser (SSRF protection). */
-export function isLocalImage(src: string): boolean {
-  return src.startsWith("http://127.0.0.1") || src.startsWith("http://localhost");
-}
-
-type ProductImageProps = {
-  src?: string | null;
+export function ProductImage({ src, alt, sizes, preload, fit = "cover", className }: {
+  src?: string;
   alt: string;
-  categoryHint: string;
   sizes: string;
   preload?: boolean;
+  fit?: "cover" | "contain";
   className?: string;
-  /** Muted look for unavailable products. */
-  muted?: boolean;
-};
-
-/** Product photo, or a soft illustrated placeholder until a photo is uploaded. */
-export function ProductImage({ src, alt, categoryHint, sizes, preload, className, muted }: ProductImageProps) {
-  const kind = artKindFor(categoryHint);
+}) {
   return (
-    <div className={cn("relative overflow-hidden", !src && artTints[kind], className)}>
+    <div className={cn("relative overflow-hidden bg-cream", className)}>
       {src ? (
-        <Image
-          src={src}
-          alt={alt}
-          fill
-          sizes={sizes}
-          preload={preload}
-          unoptimized={isLocalImage(src)}
-          className={cn("object-cover transition-transform duration-500 ease-[var(--ease-gentle)]", muted && "opacity-70 grayscale-[35%]")}
-        />
+        <Image src={src} alt={alt} fill sizes={sizes} preload={preload} className={cn("transition-transform duration-500 motion-safe:group-hover:scale-[1.035]", fit === "contain" ? "object-contain" : "object-cover object-top")} />
       ) : (
-        <div className={cn("absolute inset-0 flex items-center justify-center p-[14%]", muted && "opacity-60 grayscale-[35%]")}>
-          <BakeryArt kind={kind} className="max-h-full drop-shadow-[0_6px_10px_rgb(52_37_31/0.08)]" />
+        <div className="absolute inset-0 grid place-items-center text-terracotta-deep">
+          <ImageIcon aria-hidden="true" strokeWidth={1.25} size={36} />
         </div>
       )}
     </div>

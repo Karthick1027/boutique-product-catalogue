@@ -1,6 +1,3 @@
 {
-  "projects": {
-    "default": "the-little-oven",
-    "prod": "the-little-oven"
-  }
+  "projects": {}
 }

@@ -25,9 +25,9 @@ export function MobileNav({ whatsappUrl }: { whatsappUrl: string | null }) {
       </button>
       <Drawer open={open} onClose={close} title="Menu">
         <div className="space-y-6 px-5 py-5">
-          <form action="/menu" role="search" onSubmit={close}>
+          <form action="/collections" role="search" onSubmit={close}>
             <label htmlFor="mobile-search" className="sr-only">
-              Search the menu
+              Search collections
             </label>
             <div className="relative">
               <Search className="pointer-events-none absolute left-4 top-1/2 size-4.5 -translate-y-1/2 text-muted" aria-hidden="true" />
@@ -36,14 +36,14 @@ export function MobileNav({ whatsappUrl }: { whatsappUrl: string | null }) {
                 name="q"
                 type="search"
                 enterKeyHint="search"
-                placeholder="Search cakes, cookies…"
+                placeholder="Search products"
                 className="min-h-12 w-full rounded-full border border-line-strong bg-surface pl-11 pr-4 text-base focus-visible:border-forest"
               />
             </div>
           </form>
           <nav aria-label="Main">
             <ul className="divide-y divide-line border-y border-line">
-              {[{ href: "/", label: "Home" }, ...storeNav, { href: "/cart", label: "Basket" }].map((item) => (
+              {storeNav.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}

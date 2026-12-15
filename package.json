@@ -1,7 +1,8 @@
 {
-  "name": "little-oven-catalogue",
+  "name": "boutique-product-catalogue",
   "version": "0.1.0",
   "private": true,
+  "description": "A reusable boutique fashion catalogue with WhatsApp enquiries.",
   "scripts": {
     "dev": "next dev",
     "build": "next build && node scripts/flatten-segment-files.mjs",
@@ -12,14 +13,13 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
-    "deploy:hosting": "npm run build && firebase deploy --only hosting --project prod"
+    "deploy:hosting": "npm run build && firebase deploy --only hosting"
   },
   "dependencies": {
     "lucide-react": "^1.91.0",
     "next": "^16.4.5",
     "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "zod": "^4.6.7"
+    "react-dom": "19.3.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.1",

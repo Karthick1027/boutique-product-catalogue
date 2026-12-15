@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Serves the static export in `out/` the way Firebase Hosting does with
- * `cleanUrls: true`: /menu → menu.html, unknown paths → 404.html with status 404.
+ * `cleanUrls: true`: /collections → menu.html, unknown paths → 404.html with status 404.
  * For local previews and the E2E tests only; production uses the static host.
  *
  *   npm run build && npm start            # http://localhost:3000

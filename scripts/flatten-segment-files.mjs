@@ -3,8 +3,8 @@
  * Post-build step for the static export (runs as part of `npm run build`).
  *
  * Next.js writes the per-page data used for link prefetching in nested folders,
- * e.g. menu/__next.!KHN0b3JlKQ/menu/__PAGE__.txt, while the browser requests
- * the dot-joined name menu/__next.!KHN0b3JlKQ.menu.__PAGE__.txt. A static host
+ * e.g. collections/__next.!KHN0b3JlKQ/collections/__PAGE__.txt, while the browser requests
+ * the dot-joined name collections/__next.!KHN0b3JlKQ.collections.__PAGE__.txt. A static host
  * (Firebase Hosting, Vercel, nginx) would answer those requests with the 404
  * page. This writes a copy of each file under the name the browser asks for;
  * the originals stay in place.

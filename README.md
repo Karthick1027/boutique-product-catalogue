@@ -1,88 +1,37 @@
-# Bakery catalogue & WhatsApp ordering (static site)
+# Boutique Product Catalogue
 
-A responsive, frontend-only storefront for a home bakery. Customers browse the menu, choose sizes and add-ons, build a basket and send a ready-made order message to the bakery on WhatsApp. It builds to plain static files (`next build` → `out/`) and runs on free static hosting — Firebase Hosting on the Spark plan or Vercel — with **no server, database, Firebase SDK or credentials**.
+A reusable boutique website for sarees, kurtis, salwar suits, lehengas, blouses and accessories. Customers can browse collections, search and filter, view product details and start a WhatsApp conversation about a specific piece.
 
-> **Ordering model.** This site does **not** take payments or confirm orders, and stores nothing. Checkout prepares a WhatsApp message in the customer's browser; the customer presses Send, and the bakery confirms availability, the final price and payment on WhatsApp. See [docs/FUTURE_PAYMENTS.md](docs/FUTURE_PAYMENTS.md) for adding online payments later.
+## Get started
 
-"The Little Oven" and "Rose & Crumb" are example brands. Their products are labelled samples ("Preview mode" banner, "Sample item" badges) until replaced with a real menu.
+Requires Node.js 22.13 or newer and npm.
 
-## Features
+~~~sh
+npm ci
+npm run dev
+~~~
 
-Home page (hero, featured, categories, bestsellers, seasonal, custom-cake banner, how ordering works, story, testimonials when provided, pickup & delivery, FAQ) · menu with name search, category filter, sorting and "show more" paging · product pages with photo gallery, options with their own prices, add-ons, quantity, cake message, lead time, allergen information · basket saved in the browser (localStorage) with editing and price/availability checks against the current menu · checkout with pickup/delivery, date and time-slot rules, consent and a WhatsApp hand-off with fallbacks · custom cake inquiry · one codebase for several bakeries, each with its own name, logo, colours, menu, settings and WhatsApp number.
+Open http://localhost:3000. For a production preview, run `npm run build` followed by `npm start`.
 
-**Platform** — Next.js 16 (App Router, static export) · TypeScript · Tailwind CSS 4 · Zod 4 · Lucide icons.
+## Customize for a boutique
 
-## Quick start
+Edit [src/config/site.ts](src/config/site.ts) for the boutique name, logo, favicon, colours, contact details, social links, currency, hero, announcement, promotion, About page and catalogue. Each deployment uses the configuration included in its build.
 
-Requirements: Node.js 22+, npm.
-
-```bash
-npm install
-npm run dev                  # http://localhost:3000 (The Little Oven)
-NEXT_PUBLIC_BAKERY_ID=rose-and-crumb npm run dev   # another bakery
-npm run build && npm start   # build the static site to out/ and preview it like Firebase Hosting
-```
-
-## Commands
-
-| Command | What it does |
+| Setting | What to change |
 | --- | --- |
-| `npm run dev` | Development server |
-| `npm run build` | Static export to `out/` |
-| `npm start` | Serve `out/` locally with Firebase-Hosting-style clean URLs |
-| `npm run lint` / `npm run typecheck` | ESLint / route types + `tsc` |
-| `npm test` | Unit and component tests (Vitest + Testing Library), incl. validation of every bakery config |
-| `npm run test:e2e` | Playwright tests against two static builds (both example bakeries), all viewports |
-| `npm run check` | lint + typecheck + unit tests + build |
-| `npm run deploy:hosting` | Build and deploy **only Firebase Hosting** to `the-little-oven` (you run this; it is never automatic) |
+| Brand | Replace the name and description. Set `logo` and `favicon` to paths under `/images/` or absolute image URLs. An empty logo uses the boutique name. |
+| Theme | Edit the theme colour tokens. Check that accent and text colours are readable against their backgrounds. |
+| Contact | Set the boutique’s email, phone, address and hours where applicable. Set `NEXT_PUBLIC_WHATSAPP_NUMBER` in `.env.local` or the build environment, with the international country code. You can also set `contact.whatsapp` directly. |
+| Catalogue | Replace the sample products and images. Use unique URL-safe product slugs, an existing category ID, and one or more image paths. Set `price` in major units such as rupees, or omit it for “Price on enquiry.” |
+| Merchandising | Set `isFeatured` to show a piece on the home page and `isNew` to include it in New Arrivals alongside its regular category. Choose `available`, `made-to-order` or `sold-out` for availability. |
+| Campaign content | Update the hero, announcement, promotion and About content alongside your imagery. |
 
-Install the Playwright browser once with `npx playwright install chromium`.
+The default catalogue uses generated fashion imagery and example products. Store local photos in `public/images/` and reference them as `/images/your-photo.webp`. Static hosting serves files at their saved size, so compress photos before adding them.
 
-## Bakeries: branding, menu and WhatsApp number
+With a valid number, **Enquire Now** opens WhatsApp with the product name and link filled in. An empty or invalid number routes customers to Contact Us. All settings become public at build time.
 
-Each bakery is a folder in [src/content/bakeries](src/content/bakeries), listed in [src/content/bakeries/index.ts](src/content/bakeries/index.ts):
+## Verification and deployment
 
-- `index.ts` — name, tagline, **`settings.whatsappNumber`**, contact details, hours, pickup/delivery and fees, lead time, ordering days, time slots, story, testimonials, logo (`settings.logoUrl`, a file in `public/images`), `theme` colours and hero image.
-- `catalog.ts` (or inline) — categories and products: prices in paise, options, add-ons, images (`/images/...`).
-- `home.ts` — homepage copy and FAQs.
-
-One build = one bakery, chosen with `NEXT_PUBLIC_BAKERY_ID` (default `little-oven`). Each bakery's site contains only its own data and WhatsApp number. Every config is validated at build time (and by `npm test`): an invalid WhatsApp number, unknown category or bad theme colour stops the build with a clear message. An empty number shows "Ordering isn't set up yet" instead of guessing one.
-
-**Everything in these files is public.** It is compiled into the website's HTML and JavaScript, so never put private information (customer data, passwords, API keys, private notes) there. Per-bakery separation here keeps each site's content apart; it is not access control and must not be used to protect private data.
-
-Images: put files in `public/images` (JPEG/PNG/WebP/AVIF, ideally WebP around 1200 px wide and under 300 KB — static hosting serves them as they are) and reference them as `/images/<file>`.
-
-## Project structure
-
-```
-src/
-  app/(store)/          home, menu, products/[slug], cart, checkout, custom-cake (all prerendered)
-  app/                  layout (bakery theme), sitemap.ts, robots.ts, icon.svg, globals.css
-  components/           layout/ products/ cart/ forms/ ui/
-  config/site.ts        site URL, locale, currency
-  content/bakeries/     one folder per bakery + registry, defaults and theme helper
-  lib/
-    catalog/ cart/ ordering/ whatsapp/ pricing dates phone   pure, unit-tested logic (runs in the browser)
-    data/catalog.ts     reads the active bakery's static catalogue and settings
-    validation/         Zod schemas for products, settings and checkout input
-  types/
-scripts/serve-static.mjs  local static server (npm start, E2E tests)
-firebase.json             Firebase Hosting only: serves out/, clean URLs, security headers
-tests/    unit/  e2e/
-docs/     DEPLOYMENT.md  FUTURE_PAYMENTS.md  QA_REPORT.md
-```
-
-`firestore.rules`, `storage.rules` and `firestore.indexes.json` belong to the earlier Firebase-backed version and are unused (not referenced by `firebase.json`, never deployed). The full backend version (admin dashboard, Firestore, uploads) is in git history at commit `5a1a72b`.
-
-## Security notes
-
-- No server, no credentials, no customer data stored anywhere: details exist only in the customer's browser and in the WhatsApp message they choose to send.
-- Prices in the WhatsApp message are recalculated from the bakery's catalogue, not from prices saved in the basket. A customer can still edit the message text before sending, so the bakery confirms the final price on WhatsApp — as before.
-- Theme colours are validated before being written into the page's CSS; the WhatsApp text is URL-encoded.
-- Security headers (`nosniff`, `X-Frame-Options: DENY`, referrer and permissions policies) are set by Firebase Hosting in `firebase.json`.
-
-## Documentation
-
-- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — free deployment to Firebase Hosting or Vercel, adding a bakery, custom domains
-- [docs/FUTURE_PAYMENTS.md](docs/FUTURE_PAYMENTS.md) — confirmed orders, payments and notifications later
-- [docs/QA_REPORT.md](docs/QA_REPORT.md) — earlier test report (Firebase-backed version)
+- `npm run check` runs ESLint, TypeScript, unit tests and the production build.
+- `npx playwright install chromium` installs a browser for `npm run test:e2e`. Set `PLAYWRIGHT_CHANNEL=chrome` or `msedge` to use an installed browser. The browser suite exercises the included sample catalogue.
+- `npm run build` exports the site to `out/`. See [Deployment](docs/DEPLOYMENT.md) for hosting, public URLs and indexing.

@@ -1,6 +1,6 @@
 export const storeNav = [
-  { href: "/menu", label: "Menu" },
-  { href: "/custom-cake", label: "Custom cakes" },
-  { href: "/#how-it-works", label: "How to order" },
-  { href: "/#faq", label: "FAQ" },
-] as const;
+  { href: "/", label: "Home" },
+  { href: "/collections", label: "Collections" },
+  { href: "/about", label: "About Us" },
+  { href: "/contact", label: "Contact Us" },
+];

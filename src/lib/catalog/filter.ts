@@ -1,4 +1,3 @@
-import { getDisplayPrice, isOrderable } from "@/lib/pricing";
 import type { Product } from "@/types";
 
 export const sortOptions = [
@@ -10,57 +9,37 @@ export const sortOptions = [
 
 export type SortKey = (typeof sortOptions)[number]["value"];
 
+export const newArrivals = { id: "new-arrivals", slug: "new-arrivals", name: "New Arrivals" };
+
 export function isSortKey(value: string | null | undefined): value is SortKey {
   return sortOptions.some((option) => option.value === value);
 }
 
-export type CatalogQuery = {
-  query?: string;
-  categoryId?: string | null;
-  sort?: SortKey;
-};
-
 function normalise(value: string): string {
-  return value
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-z0-9\s]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  return value.toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "").replace(/[^\p{L}\p{N}\s]/gu, " ").trim();
 }
 
-/** Every word of the query must appear in the product name. */
-export function matchesQuery(product: Pick<Product, "name">, query: string): boolean {
-  const terms = normalise(query).split(" ").filter(Boolean);
-  if (terms.length === 0) return true;
-  const name = normalise(product.name);
-  return terms.every((term) => name.includes(term));
+export function matchesCategory(product: Product, categoryId: string) {
+  return categoryId === newArrivals.id ? Boolean(product.isNew) : product.categoryId === categoryId;
 }
 
-const byName = (a: Product, b: Product) => a.name.localeCompare(b.name);
+export function filterProducts(
+  products: Product[],
+  { query = "", categoryId = null, sort = "featured" }: { query?: string; categoryId?: string | null; sort?: SortKey },
+): Product[] {
+  const terms = normalise(query).split(/\s+/).filter(Boolean);
+  const filtered = products.filter((product) => {
+    const name = normalise(product.name);
+    return (!categoryId || matchesCategory(product, categoryId)) && terms.every((term) => name.includes(term));
+  });
 
-export function filterProducts(products: Product[], { query = "", categoryId = null, sort = "featured" }: CatalogQuery): Product[] {
-  const filtered = products.filter(
-    (product) => (!categoryId || product.categoryId === categoryId) && matchesQuery(product, query),
-  );
-  const price = (product: Product) => getDisplayPrice(product).pricePaise;
-  switch (sort) {
-    case "price-asc":
-      return filtered.sort((a, b) => price(a) - price(b) || byName(a, b));
-    case "price-desc":
-      return filtered.sort((a, b) => price(b) - price(a) || byName(a, b));
-    case "name":
-      return filtered.sort(byName);
-    default:
-      return filtered.sort(
-        (a, b) =>
-          Number(isOrderable(b)) - Number(isOrderable(a)) ||
-          Number(b.isFeatured) - Number(a.isFeatured) ||
-          a.displayOrder - b.displayOrder ||
-          byName(a, b),
-      );
-  }
+  if (sort === "name") return filtered.sort((a, b) => a.name.localeCompare(b.name));
+  if (sort === "featured") return filtered.sort((a, b) => Number(Boolean(b.isFeatured)) - Number(Boolean(a.isFeatured)));
+
+  return filtered.sort((a, b) => {
+    if (a.price === undefined || b.price === undefined) return Number(a.price === undefined) - Number(b.price === undefined);
+    return (sort === "price-asc" ? a.price - b.price : b.price - a.price) || a.name.localeCompare(b.name);
+  });
 }
 
 export function paginate<T>(items: T[], page: number, pageSize: number) {
@@ -69,7 +48,6 @@ export function paginate<T>(items: T[], page: number, pageSize: number) {
   return {
     items: items.slice(0, current * pageSize),
     page: current,
-    pageCount,
     hasMore: current < pageCount,
     total: items.length,
   };

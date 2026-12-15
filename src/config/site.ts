@@ -1,31 +1,148 @@
-/**
- * Site-wide settings that don't depend on the bakery. Each bakery's name,
- * branding, WhatsApp number, products and settings live in
- * src/content/bakeries/<bakery-id>.
- */
+import type { Catalog } from "@/types";
 
-function readEnv(value: string | undefined): string {
-  return value?.trim() ?? "";
-}
+const productionHost = process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL?.trim();
+const image = (name: string) => "/images/boutique/" + name + ".jpg";
 
-/** Vercel sets this automatically for Next.js projects, e.g. "my-bakery.vercel.app". */
-const vercelProductionHost = readEnv(process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL);
+const catalog: Catalog = {
+  categories: [
+    { id: "sarees", slug: "sarees", name: "Sarees" },
+    { id: "kurtis", slug: "kurtis", name: "Kurtis" },
+    { id: "salwar-suits", slug: "salwar-suits", name: "Salwar Suits" },
+    { id: "lehengas", slug: "lehengas", name: "Lehengas" },
+    { id: "blouses", slug: "blouses", name: "Blouses" },
+    { id: "accessories", slug: "accessories", name: "Accessories" },
+  ],
+  products: [
+    {
+      slug: "plum-zari-silk-saree",
+      name: "Plum Zari Silk Saree",
+      description: "Deep plum silk with a wide antique-gold zari border. The fluid drape and finely woven floral motifs give it an understated finish for evening occasions.",
+      categoryId: "sarees",
+      imageUrls: [image("plum-silk-saree"), image("plum-silk-detail")],
+      price: 6850,
+      sizes: ["One size"],
+      colours: ["Plum"],
+      availability: "available",
+      isNew: true,
+      isFeatured: true,
+    },
+    {
+      slug: "sage-garden-kurti",
+      name: "Sage Garden Kurti",
+      description: "A straight-cut sage kurti with floral embroidery, a softly rounded neckline and three-quarter sleeves. Style it with slim trousers or a flowing skirt.",
+      categoryId: "kurtis",
+      imageUrls: [image("sage-kurti")],
+      price: 2450,
+      sizes: ["XS", "S", "M", "L", "XL"],
+      colours: ["Sage"],
+      availability: "available",
+      isFeatured: true,
+    },
+    {
+      slug: "rose-embroidered-lehenga",
+      name: "Rose Embroidered Lehenga",
+      description: "A dusty rose lehenga with elaborate floral embroidery, a fitted blouse and a matching dupatta. The flared skirt moves beautifully and lets the embroidered hem take centre stage.",
+      categoryId: "lehengas",
+      imageUrls: [image("rose-lehenga")],
+      sizes: ["S", "M", "L", "Custom sizing"],
+      colours: ["Dusty rose"],
+      availability: "made-to-order",
+      isNew: true,
+      isFeatured: true,
+    },
+    {
+      slug: "ivory-threadwork-salwar-suit",
+      name: "Ivory Threadwork Salwar Suit",
+      description: "An ivory three-piece set with tonal embroidery and a sheer matching dupatta. Light and easy to layer, it suits daytime celebrations.",
+      categoryId: "salwar-suits",
+      imageUrls: [image("ivory-salwar-suit")],
+      price: 4850,
+      sizes: ["S", "M", "L", "XL"],
+      colours: ["Ivory"],
+      availability: "available",
+      isNew: true,
+    },
+    {
+      slug: "wine-brocade-blouse",
+      name: "Wine Brocade Blouse",
+      description: "A wine-toned fitted blouse with a sweetheart neckline, elbow-length sleeves and delicate gold floral motifs.",
+      categoryId: "blouses",
+      imageUrls: [image("wine-blouse")],
+      price: 1950,
+      sizes: ["S", "M", "L"],
+      colours: ["Wine"],
+      availability: "sold-out",
+    },
+    {
+      slug: "antique-gold-jhumkas",
+      name: "Antique Gold Jhumkas",
+      description: "Antique gold-tone jhumkas with red stone accents and a fine faux pearl fringe. Pair them with a saree or add a little detail to a simple kurti.",
+      categoryId: "accessories",
+      imageUrls: [image("gold-jhumkas")],
+      price: 1250,
+      sizes: ["One size"],
+      colours: ["Antique gold"],
+      availability: "available",
+      isFeatured: true,
+    },
+  ],
+};
+
+type SocialLink = { label: string; url: string };
 
 export const site = {
-  /**
-   * Domain used for canonical URLs and the sitemap, e.g.
-   * https://the-little-oven.web.app. NEXT_PUBLIC_SITE_URL wins; on Vercel it
-   * otherwise falls back to the project's production URL.
-   */
-  url: (
-    readEnv(process.env.NEXT_PUBLIC_SITE_URL) ||
-    (vercelProductionHost ? `https://${vercelProductionHost}` : "http://localhost:3000")
-  ).replace(/\/$/, ""),
-  /** Only "production" may be indexed by search engines. */
-  isProduction: readEnv(process.env.NEXT_PUBLIC_SITE_ENV) === "production",
+  name: "Boutique Product Catalogue",
+  description: "Discover sarees, kurtis, lehengas and accessories for everyday wear and special occasions.",
+  logo: "",
+  favicon: "/images/boutique/mark.svg",
+  url: (process.env.NEXT_PUBLIC_SITE_URL?.trim() || (productionHost ? "https://" + productionHost : "http://localhost:3000")).replace(/\/$/, ""),
+  isProduction: process.env.NEXT_PUBLIC_SITE_ENV === "production",
   locale: "en-IN",
   currency: "INR",
-  /** Country calling code used when a customer types a 10-digit local number. */
-  defaultCountryCode: "91",
-  timeZone: "Asia/Kolkata",
-} as const;
+  theme: {
+    background: "#fbf8f3",
+    surface: "#fffdf9",
+    tint: "#f1e9e1",
+    ink: "#292020",
+    muted: "#685959",
+    accent: "#55283d",
+    accentHover: "#3c1a2a",
+    onAccent: "#fffaf6",
+    detail: "#825f46",
+    line: "#e3d7d0",
+    outline: "#b49d95",
+  },
+  contact: {
+    whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.trim() ?? "",
+    email: "",
+    phone: "",
+    address: "",
+    hours: "",
+  },
+  social: [] as SocialLink[],
+  hero: {
+    eyebrow: "The Occasion Edit",
+    title: "A wardrobe rooted in craft.",
+    description: "Explore expressive silks, delicate embroidery and pieces you’ll reach for long after the occasion.",
+    image: image("plum-silk-editorial"),
+    imageAlt: "A plum silk saree with a gold zari border, photographed under sandstone arches",
+    action: "Explore collections",
+  },
+  announcement: { text: "Discover the latest arrivals", href: "/collections?category=new-arrivals" },
+  promotion: {
+    title: "Let’s find your next occasion piece.",
+    description: "Ask about fit, colour, availability or styling for an upcoming celebration.",
+    action: "Get in touch",
+    href: "/contact",
+  },
+  about: {
+    title: "Craft, detail and the joy of dressing up.",
+    paragraphs: [
+      "Our collection brings together Indian occasionwear and everyday pieces, from richly woven sarees and embroidered lehengas to easy kurtis and small finishing touches.",
+      "We look for fabrics that feel good to wear and details you’ll want to see up close. If you’re choosing a piece for a special day, we’re happy to talk through fit, colour and styling.",
+    ],
+    image: image("plum-silk-detail"),
+    imageAlt: "Close-up of gold zari woven into deep plum silk",
+  },
+  catalog,
+};
