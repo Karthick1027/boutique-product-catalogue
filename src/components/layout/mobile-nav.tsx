@@ -48,7 +48,7 @@ export function MobileNav({ whatsappUrl }: { whatsappUrl: string | null }) {
                   <Link
                     href={item.href}
                     onClick={close}
-                    className="flex min-h-13 items-center justify-between gap-2 font-serif text-xl text-forest hover:underline"
+                    className="flex min-h-13 items-center justify-between gap-2 text-lg font-medium text-forest hover:underline"
                   >
                     {item.label}<ArrowUpRight size={15} className="text-terracotta-deep" aria-hidden="true" />
                   </Link>

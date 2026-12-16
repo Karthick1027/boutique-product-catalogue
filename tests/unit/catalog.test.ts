@@ -1,3 +1,5 @@
+// @vitest-environment node
+
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { getCatalog } from "@/lib/data/catalog";
@@ -22,6 +24,7 @@ const unpriced: Product = {
   slug: "sage-kurti",
   name: "Sage Kurti",
   categoryId: "kurtis",
+  colours: ["Sage"],
   price: undefined,
   isNew: false,
 };
@@ -30,8 +33,10 @@ describe("boutique catalogue", () => {
   it("uses unique product routes, known categories, and existing local photos", () => {
     const { categories, products } = getCatalog();
     expect(new Set(products.map(({ slug }) => slug)).size).toBe(products.length);
+    expect(new Set(products.map(({ id }) => id)).size).toBe(products.length);
 
     for (const product of products) {
+      expect(product.id).toBeTruthy();
       expect(categories.some(({ id }) => id === product.categoryId)).toBe(true);
       expect(product.imageUrls.every((url) => !url.startsWith("/") || existsSync("public" + url))).toBe(true);
     }

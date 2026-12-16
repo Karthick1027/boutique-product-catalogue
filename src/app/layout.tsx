@@ -1,8 +1,16 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import { FirebaseAnalytics } from "@/components/layout/firebase-analytics";
 import { site } from "@/config/site";
 import "./globals.css";
+
+const geist = localFont({
+  src: "./fonts/geist-latin.woff2",
+  variable: "--font-geist",
+  weight: "100 900",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -27,10 +35,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   const theme = Object.fromEntries(Object.entries(site.theme).map(([name, value]) => ["--brand-" + name, value]));
 
   return (
-    <html lang={site.locale} style={theme as CSSProperties}>
+    <html lang={site.locale} className={geist.variable} style={theme as CSSProperties}>
       <body className="flex min-h-screen flex-col">
         {children}
-        {process.env.NODE_ENV === "production" && site.isProduction && <FirebaseAnalytics />}
+        {process.env.NODE_ENV === "production" && site.isProduction && site.analyticsEnabled && <FirebaseAnalytics />}
       </body>
     </html>
   );

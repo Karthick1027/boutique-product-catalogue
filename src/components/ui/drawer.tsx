@@ -9,12 +9,14 @@ export function Drawer({
   open,
   onClose,
   title,
+  closeLabel = "Close menu",
   side = "right",
   children,
 }: {
   open: boolean;
   onClose: () => void;
   title: ReactNode;
+  closeLabel?: string;
   side?: "left" | "right";
   children: ReactNode;
 }) {
@@ -49,9 +51,10 @@ export function Drawer({
         if (event.target === ref.current) onClose();
       }}
       className={cn(
-        "fixed inset-y-0 m-0 h-dvh max-h-none w-[min(23rem,88vw)] max-w-none bg-transparent p-0 backdrop:bg-espresso/55",
+        "drawer fixed inset-y-0 m-0 h-dvh max-h-none w-[min(23rem,88vw)] max-w-none bg-transparent p-0 backdrop:bg-espresso/55",
         side === "right" ? "left-auto right-0" : "left-0 right-auto",
       )}
+      data-side={side}
     >
       {open && (
         <div className="flex h-full flex-col bg-ivory">
@@ -63,7 +66,7 @@ export function Drawer({
               type="button"
               onClick={onClose}
               className="-mr-2 inline-flex size-11 items-center justify-center rounded-full text-muted hover:bg-sage-50 hover:text-espresso"
-              aria-label="Close menu"
+              aria-label={closeLabel}
             >
               <X className="size-5" aria-hidden="true" />
             </button>

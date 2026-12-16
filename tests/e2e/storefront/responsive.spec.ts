@@ -1,19 +1,39 @@
-import { expect, test } from "@playwright/test";
+﻿import { expect, test, type Page } from "@playwright/test";
 
-for (const width of [375, 768, 1440]) {
-  test("renders the home and collection grids at " + width + "px", async ({ page }) => {
+async function checkLayout(page: Page, width: number) {
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  await expect.poll(() => page.locator("main img").evaluateAll((images) => {
+    for (const image of images as HTMLImageElement[]) image.loading = "eager";
+    return images.every((image) => (image as HTMLImageElement).complete && (image as HTMLImageElement).naturalWidth > 0);
+  })).toBe(true);
+}
+
+for (const width of [360, 375, 390, 430, 768, 1024, 1440]) {
+  test("renders home, collections and product details at " + width + "px", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Timeless Traditions" })).toBeVisible();
-    await expect(page.getByAltText("A plum silk saree", { exact: false })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Shop by occasion" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Curated collections" })).toBeVisible();
-    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await expect(page.getByRole("heading", { name: "Style That Speaks Your Story" })).toBeVisible();
+    await expect(page.getByAltText("A woman in a plum silk saree", { exact: false })).toBeVisible();
+    for (const heading of ["Shop by Category", "New Arrivals", "Best Sellers", "From the Style Journal"]) {
+      await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+    }
+    await checkLayout(page, width);
 
-    await page.getByRole("link", { name: "Shop now" }).click();
+    await page.getByRole("link", { name: "Explore Collection", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Collections", exact: true })).toBeVisible();
     await expect(page.getByRole("searchbox")).toBeVisible();
-    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await checkLayout(page, width);
+
+    await page.getByRole("link", { name: "Plum Zari Silk Saree", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Plum Zari Silk Saree", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "You May Also Like" })).toBeVisible();
+    await checkLayout(page, width);
+    expect(errors).toEqual([]);
   });
 }
 

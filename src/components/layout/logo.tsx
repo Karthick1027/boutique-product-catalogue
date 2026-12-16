@@ -13,11 +13,11 @@ export function Logo({ inverse = false }: { inverse?: boolean }) {
         </span>
       ) : (
         <span className={cn("flex items-center gap-2.5", inverse ? "text-on-accent" : "text-forest")}>
-          <span className="grid size-8 shrink-0 place-items-center rounded-full border border-current">
-            <Sparkles size={16} strokeWidth={1.35} aria-hidden="true" />
+          <span className="grid size-7 shrink-0 rotate-45 place-items-center border border-current sm:size-8">
+            <Sparkles className="-rotate-45" size={16} strokeWidth={1.25} aria-hidden="true" />
           </span>
           <span className="min-w-0 leading-none">
-            <span className="block font-serif text-2xl tracking-tight sm:text-[1.75rem]">{site.name}</span>
+            <span className="block text-2xl font-semibold tracking-tight sm:text-[1.75rem]">{site.name}</span>
             {site.tagline && <span className="mt-1 block text-[0.56rem] font-semibold tracking-[0.18em] uppercase">{site.tagline}</span>}
           </span>
         </span>

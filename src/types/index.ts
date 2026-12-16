@@ -5,12 +5,16 @@ export type Category = {
 };
 
 export type Product = {
+  id?: string;
   slug: string;
   name: string;
   description: string;
   categoryId: string;
   imageUrls: string[];
   price?: number;
+  discountedPrice?: number;
+  material?: string;
+  addedAt?: string;
   sizes: string[];
   colours: string[];
   availability: "available" | "made-to-order" | "sold-out";

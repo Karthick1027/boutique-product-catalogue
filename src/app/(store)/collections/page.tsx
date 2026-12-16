@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
 import { Container, SectionHeading } from "@/components/layout/section";
-import { CATALOG_PAGE_SIZE, CatalogBrowser } from "@/components/products/catalog-browser";
-import { ProductCard, ProductGrid } from "@/components/products/product-card";
+import { CatalogBrowser } from "@/components/products/catalog-browser";
+import { ProductGrid } from "@/components/products/product-card";
 import { site } from "@/config/site";
-import { filterProducts, newArrivals } from "@/lib/catalog/filter";
+import { newArrivals } from "@/lib/catalog/filter";
 import { getCatalog } from "@/lib/data/catalog";
 
 export const metadata: Metadata = {
@@ -16,7 +16,6 @@ export const metadata: Metadata = {
 
 export default function CollectionsPage() {
   const { categories, products } = getCatalog();
-  const initialProducts = filterProducts(products, {}).slice(0, CATALOG_PAGE_SIZE);
 
   return (
     <>
@@ -29,18 +28,27 @@ export default function CollectionsPage() {
         </Container>
       </section>
       <Container className="py-7 sm:py-10">
-        <div id="catalogue" className="scroll-mt-6"><Suspense fallback={
-          <ProductGrid>
-            {initialProducts.map((product) => (
-              <li key={product.slug}>
-                <ProductCard product={product} categoryName={categories.find((category) => category.id === product.categoryId)?.name ?? ""} />
-              </li>
-            ))}
-          </ProductGrid>
-        }>
-          <CatalogBrowser products={products} categories={[...categories, newArrivals]} />
-        </Suspense></div>
+        <div id="catalogue" className="scroll-mt-30 lg:scroll-mt-36">
+          <Suspense fallback={<CatalogueSkeleton />}>
+            <CatalogBrowser products={products} categories={[...categories, newArrivals]} currency={site.currency} />
+          </Suspense>
+        </div>
       </Container>
     </>
+  );
+}
+
+function CatalogueSkeleton() {
+  return (
+    <div role="status" className="space-y-6 motion-safe:animate-pulse">
+      <span className="sr-only">Loading catalogue</span>
+      <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_15rem]" aria-hidden="true">
+        <div className="h-13 rounded-full bg-cream" />
+        <div className="h-13 rounded-full bg-cream" />
+      </div>
+      <ProductGrid>
+        {[0, 1, 2, 3].map((index) => <li key={index} className="aspect-[4/5] bg-cream" aria-hidden="true" />)}
+      </ProductGrid>
+    </div>
   );
 }

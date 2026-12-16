@@ -1,14 +1,14 @@
-import { ChevronRight, MessageCircle } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Container } from "@/components/layout/section";
+import { Container, SectionHeading } from "@/components/layout/section";
+import { ProductListing } from "@/components/products/product-card";
+import { ProductEnquiry } from "@/components/products/product-enquiry";
 import { ProductGallery } from "@/components/products/product-gallery";
-import { buttonClasses, ButtonLink } from "@/components/ui/button";
+import { ProductPrice } from "@/components/products/product-price";
 import { site } from "@/config/site";
 import { getCatalog, getProductBySlug } from "@/lib/data/catalog";
-import { formatPrice } from "@/lib/money";
-import { buildProductQuestionMessage, buildWhatsAppUrl } from "@/lib/whatsapp/message";
 import { availabilityLabels } from "@/types";
 
 const productPath = (slug: string) => "/products/" + slug;
@@ -42,9 +42,14 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
   const product = getProductBySlug((await params).slug);
   if (!product) notFound();
 
-  const category = getCatalog().categories.find(({ id }) => id === product.categoryId);
+  const { categories, products } = getCatalog();
+  const category = categories.find(({ id }) => id === product.categoryId);
   const productUrl = site.url + productPath(product.slug);
-  const enquiryUrl = buildWhatsAppUrl(site.contact.whatsapp, buildProductQuestionMessage(site.name, product.name, productUrl));
+  const id = product.id ?? product.slug;
+  const related = products.filter(({ slug }) => slug !== product.slug).sort((a, b) =>
+    Number(b.categoryId === product.categoryId) - Number(a.categoryId === product.categoryId)
+    || Number(Boolean(b.isFeatured)) - Number(Boolean(a.isFeatured)),
+  ).slice(0, 4);
 
   return (
     <Container className="py-6 sm:py-10 lg:pb-16">
@@ -65,27 +70,25 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
 
       <div className="grid items-start gap-7 md:grid-cols-2 lg:gap-15">
         <ProductGallery key={product.slug} images={product.imageUrls} name={product.name} />
-        <div className="min-w-0 rounded-xs border border-line bg-surface p-5 sm:p-8 lg:p-10">
+        <div className="min-w-0 md:py-5 lg:py-8">
           {category && <p className="eyebrow mb-3 text-terracotta-deep">{category.name}</p>}
           <h1 className="text-[clamp(2.35rem,5vw,4.25rem)] leading-[1.04] text-forest [overflow-wrap:anywhere]">{product.name}</h1>
-          <p className="mt-4 text-lg font-semibold text-forest">{product.price === undefined ? "Price on enquiry" : formatPrice(product.price)}</p>
+          <ProductPrice product={product} className="mt-4 text-lg font-semibold text-forest" />
           <p className="mt-5 max-w-prose leading-relaxed text-muted">{product.description}</p>
           <dl className="mt-6 divide-y divide-line border-y border-line text-sm">
             <ProductDetail label="Availability" values={[availabilityLabels[product.availability]]} />
-            <ProductDetail label="Available sizes" values={product.sizes} />
-            <ProductDetail label="Available colours" values={product.colours} />
+            {product.material && <ProductDetail label="Material" values={[product.material]} />}
+            <ProductDetail label="Product ID" values={[id]} />
           </dl>
-          <div className="mt-6">
-            {enquiryUrl ? (
-              <a href={enquiryUrl} target="_blank" rel="noopener noreferrer" className={buttonClasses("whatsapp", "lg", "w-full sm:w-auto")}>
-                <MessageCircle size={19} aria-hidden="true" /> Enquire Now <span className="sr-only">on WhatsApp</span>
-              </a>
-            ) : (
-              <ButtonLink href="/contact" size="lg" className="w-full sm:w-auto">Contact the boutique</ButtonLink>
-            )}
-          </div>
+          <ProductEnquiry boutique={site.name} number={site.contact.whatsapp} url={productUrl} name={product.name} id={id} sizes={product.sizes} colours={product.colours} />
         </div>
       </div>
+      {related.length > 0 && (
+        <section aria-labelledby="related-title" className="mt-10 border-t border-line pt-9 sm:mt-16 sm:pt-14">
+          <SectionHeading id="related-title" title="You May Also Like" className="mb-6 sm:mb-8" />
+          <ProductListing products={related} categories={categories} />
+        </section>
+      )}
     </Container>
   );
 }

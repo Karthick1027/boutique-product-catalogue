@@ -8,6 +8,19 @@ export function buildWhatsAppUrl(configuredNumber: string, message: string): str
   return "https://wa.me/" + digits + "?text=" + encodeURIComponent(message);
 }
 
-export function buildProductQuestionMessage(boutiqueName: string, productName: string, productUrl: string) {
-  return "Hello " + boutiqueName + "! I’d like to enquire about " + productName + ". Could you share more details?\n" + productUrl;
+export function buildProductQuestionMessage(
+  boutiqueName: string,
+  productName: string,
+  productUrl: string,
+  { id, size, colour }: { id?: string; size?: string; colour?: string } = {},
+) {
+  return [
+    `Hello ${boutiqueName}! I’m interested in this piece.`,
+    `Product: ${productName}`,
+    id && `Product ID: ${id}`,
+    size && `Size: ${size}`,
+    colour && `Colour: ${colour}`,
+    `Product link: ${productUrl}`,
+    "Please share more details.",
+  ].filter(Boolean).join("\n");
 }
